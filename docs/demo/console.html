@@ -45,6 +45,77 @@ section.view.on{display:block}
 h2.vh{font-size:15px;font-weight:600;margin-bottom:4px}
 p.vsub{color:var(--muted);font-size:12px;margin-bottom:18px}
 
+/* ---------- 价值头图 + 90 秒导览 ---------- */
+.hero{background:linear-gradient(135deg,#eaf5fe,#f7fbff 55%,#eefaf6);border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-bottom:16px}
+.hero .eyebrow{font-size:11.5px;letter-spacing:.12em;color:var(--accent);font-weight:700;margin-bottom:8px}
+.hero h1{font-size:24px;line-height:1.35;margin-bottom:8px;color:var(--text)}
+.hero .lead{color:var(--muted);font-size:13.5px;max-width:980px;line-height:1.7}
+.hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hero-tags .tag{font-size:11.5px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:2px 10px}
+
+.tour{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:20px}
+.tour-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.tour-head b{font-size:13.5px}
+.tour-hint{color:var(--dim);font-size:11.5px;margin-left:8px}
+.tour-nav{display:flex;gap:6px}
+.tour-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tour-step{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;cursor:pointer;font-size:12.5px;color:var(--muted);text-align:left;font-family:var(--sans)}
+.tour-step .no{font-family:var(--mono);font-weight:700;color:var(--dim)}
+.tour-step.on{background:#e9f5fd;border-color:var(--accent);color:var(--accent);font-weight:600}
+.tour-step.on .no{color:var(--accent)}
+.tour-desc{margin-top:9px;color:var(--muted);font-size:12px;line-height:1.6}
+
+/* ---------- 场景卡片 ---------- */
+.scene-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.scene-card{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--line2);border-radius:11px;padding:13px 14px;cursor:pointer;transition:border-color .12s,box-shadow .12s,transform .12s}
+.scene-card:hover{transform:translateY(-1px);border-color:var(--line2)}
+.scene-card.on{border-color:var(--accent);border-top-color:var(--accent);box-shadow:0 6px 22px rgba(2,132,199,.14)}
+.scene-card .no{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.06em}
+.scene-card .ttl{font-size:14px;font-weight:700;margin:4px 0 5px}
+.scene-card .ds{color:var(--muted);font-size:11.5px;line-height:1.55}
+.scene-card .mt{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+
+/* ---------- 双栏对比 ---------- */
+.cmp{display:grid;grid-template-columns:minmax(300px,.82fr) 1.5fr;gap:14px;margin-bottom:10px}
+.cmp .panel{padding:16px;min-width:0}
+.cmp h4{font-size:12px;color:var(--dim);letter-spacing:.04em;margin:0 0 8px;font-weight:600}
+.cmp .block{margin-bottom:14px}
+.cmp .block:last-child{margin-bottom:0}
+.pain,.rules{margin:0;padding:0}
+.pain li,.rules li{font-size:12.5px;line-height:1.65;margin:0 0 5px 16px;color:var(--text)}
+.pain li{color:var(--muted)}
+.inp-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.inp{font-family:var(--mono);font-size:11px;background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:3px 8px;word-break:break-all}
+.inp-src{color:var(--dim);font-size:11px;margin:0 0 3px}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.subtab{background:var(--panel);border:1px solid var(--line2);color:var(--muted);padding:4px 12px;border-radius:20px;font-size:12px;cursor:pointer;font-family:var(--sans)}
+.subtab.on{background:#e9f5fd;border-color:var(--accent);color:var(--accent);font-weight:600}
+.rp-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:10px}
+.rp-meta .rp-title{font-weight:600;color:var(--text);font-size:13px}
+.log-details{margin-top:12px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)}
+.log-details summary{cursor:pointer;padding:8px 12px;font-size:12px;color:var(--muted);user-select:none}
+.log-details[open] summary{border-bottom:1px solid var(--line)}
+.log-details .logbox{border:none;border-radius:0}
+.log-details .log-actions{padding:0 12px 10px}
+
+/* ---------- 底层架构页 ---------- */
+.arch-fold{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:14px 0}
+.arch-fold summary{cursor:pointer;font-size:12.5px;color:var(--muted)}
+.arch-fold[open] summary{margin-bottom:12px}
+.lineage-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.lineage{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.lineage .lh{font-size:12.5px;font-weight:600}
+.lineage .ld{color:var(--muted);font-size:11.5px;margin:3px 0 7px;line-height:1.55}
+.lineage ul{list-style:none;padding:0;margin:0}
+.lineage li{font-family:var(--mono);font-size:11px;color:var(--muted);padding:1px 0;word-break:break-all}
+.lineage li.cur{color:var(--accent);font-weight:600}
+.cs-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.cs-card{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:13px 14px}
+.cs-card .cs-id{font-family:var(--mono);font-size:11px;color:var(--dim);margin-bottom:6px;word-break:break-all}
+.cs-card .cs-t{font-size:12.5px;font-weight:600;line-height:1.6;margin-bottom:8px}
+.cs-card ul{margin:0;padding-left:16px;font-size:11.5px;color:var(--muted);line-height:1.6}
+.cs-card .cs-actions{margin-top:10px}
+
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;position:relative;overflow:hidden}
 .stat::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);opacity:.7}
@@ -106,7 +177,7 @@ td .flow{color:var(--dim);font-family:var(--mono);font-size:11px;max-width:330px
 
 .audit-grid{display:grid;grid-template-columns:1fr 1.35fr;gap:16px}
 .panel{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px}
-.panel h3{font-size:13px;font-weight:600;margin-bottom:12px;color:#fff}
+.panel h3{font-size:13px;font-weight:600;margin-bottom:12px;color:var(--text)}
 .vsel{display:flex;gap:8px;margin-bottom:14px}
 .vsel button{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text);cursor:pointer;text-align:left;font-family:var(--mono)}
 .vsel button.on{border-color:var(--accent);background:#e9f5fd}
@@ -166,12 +237,12 @@ td .flow{color:var(--dim);font-family:var(--mono);font-size:11px;max-width:330px
 .log-actions{display:flex;gap:8px;margin-top:8px}
 .btn{background:var(--panel);border:1px solid var(--line2);color:var(--text);border-radius:7px;padding:5px 13px;cursor:pointer;font-size:12px;font-family:var(--sans)}
 .btn:hover{border-color:var(--accent)}
-.btn.primary{background:rgba(56,189,248,.14);border-color:var(--accent);color:#fff}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#0369a1}
 .out-card{background:var(--panel);border:1px solid var(--line);border-radius:9px;margin-bottom:10px;overflow:hidden}
-.out-head{display:flex;align-items:center;gap:8px;padding:8px 11px;cursor:pointer;font-family:var(--mono);font-size:11.5px}
-.out-head:hover{background:var(--panel2)}
+.out-head{display:flex;align-items:center;gap:8px;padding:8px 11px;font-family:var(--mono);font-size:11.5px}
 .out-head .of{margin-left:auto;color:var(--dim);white-space:nowrap;font-size:11px}
-.out-prev{padding:0 11px 11px}
+.out-prev{padding:0 11px 11px;max-height:300px;overflow:auto}
 .pv-table{width:100%;border-collapse:collapse;font-size:11px;font-family:var(--mono)}
 .pv-table td,.pv-table th{border:1px solid #dbe3ef;padding:3px 7px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pv-table th{background:#f0f4fa;color:var(--muted)}
@@ -183,7 +254,26 @@ td .flow{color:var(--dim);font-family:var(--mono);font-size:11px;max-width:330px
 .fidelity .ft{display:flex;align-items:center;gap:10px;font-weight:600;font-size:12.5px}
 .fidelity .fm{color:var(--muted);font-size:11.5px;margin-top:6px;line-height:1.6}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
 @media (max-width:1400px){.pipeline{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:1200px){
+  .scene-cards{grid-template-columns:repeat(2,1fr)}
+  .tour-steps{grid-template-columns:repeat(2,1fr)}
+  .cmp{grid-template-columns:1fr}
+  .lineage-list,.cs-grid{grid-template-columns:1fr}
+  .top-inner{gap:14px}
+  .top-meta{display:none}
+}
+@media (max-width:760px){
+  .scene-cards{grid-template-columns:1fr}
+  .tour-steps{grid-template-columns:1fr}
+  .hero{padding:16px}
+  .hero h1{font-size:19px}
+  main{padding:14px 12px 44px}
+  .audit-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .tour-head{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
@@ -193,50 +283,51 @@ td .flow{color:var(--dim);font-family:var(--mono);font-size:11px;max-width:330px
   <div class="top-inner">
     <div class="brand">
       <div class="logo">L2C<b>-</b>AUTO<b>-</b>CONSOLE</div>
-      <div class="sub">业财流转自动化控制台 · 功能关联 · 回放演示</div>
+      <div class="sub">业财流转自动化控制台 · 业务场景演示</div>
     </div>
     <nav class="tabs" id="tabs">
-      <button data-view="overview" class="on">总览</button>
-      <button data-view="map">功能地图</button>
-      <button data-view="audit">审计追溯</button>
-      <button data-view="kpi">KPI</button>
+      <button data-view="scenes" class="on">核心场景演示</button>
+      <button data-view="audit">审计证据链</button>
+      <button data-view="kpi">效能与口径</button>
+      <button data-view="arch">底层架构与脚本目录</button>
     </nav>
     <div class="top-meta" id="topMeta"></div>
   </div>
 </header>
 
 <main>
-  <section class="view on" id="view-overview">
-    <div class="stats" id="stats"></div>
-    <h2 class="vh">业务流水线 · 模块总览</h2>
-    <p class="vsub">点击任意模块卡片查看功能档案；带「实测回放」标记的模块可播放真实脚本运行日志与产物快照；业务脚本实现未公开，回放为真实执行的采集快照。</p>
-    <div class="pipeline" id="pipeline"></div>
-  </section>
-
-  <section class="view" id="view-map">
-    <h2 class="vh">数据流功能地图</h2>
-    <p class="vsub" id="mapSub"></p>
-    <div class="toolbar">
-      <div class="chips" id="stageChips"></div>
-      <span class="chip" id="allVerChip">全部版本（含历史）</span>
-      <input type="search" id="search" placeholder="搜索脚本 / 用途 / 产物…">
-      <div class="legend">
-        <span><i></i>脚本间数据流（悬停查看中间产物）</span>
-        <span><i class="ext"></i>外部数据源输入 ⇐</span>
+  <section class="view on" id="view-scenes">
+    <div class="hero">
+      <div class="eyebrow">业财自动化 · 演示控制台</div>
+      <h1>把审批、发票、凭证、流水之间的断点自动接起来</h1>
+      <p class="lead">架在飞书审批、网银流水与财务软件之间的轻量级业财自动化连接器，打通「审批归集 → 发票核验 → 凭证查漏 → 审计溯源」核心断点。</p>
+      <div class="hero-tags">
+        <span class="tag">零依赖单文件 · 离线可运行</span>
+        <span class="tag">展示数据为生成的演示假数据</span>
+        <span class="tag">回放为真实执行采集快照</span>
       </div>
     </div>
-    <div class="map-wrap"><svg id="mapSvg"></svg></div>
-    <div class="sect-t"><span>脚本全目录</span><span class="line"></span><span style="color:var(--dim);font-weight:400;font-size:12px" id="catCount"></span></div>
-    <div class="catalog">
-      <table>
-        <thead><tr><th style="width:200px">脚本</th><th>用途</th><th style="width:64px">阶段</th><th style="width:86px">状态</th><th style="width:52px">核心</th><th>数据流</th><th style="width:74px">回放</th></tr></thead>
-        <tbody id="catBody"></tbody>
-      </table>
+
+    <div class="tour" id="tour">
+      <div class="tour-head">
+        <div><b>90 秒业务导览</b><span class="tour-hint" id="tourHint"></span></div>
+        <div class="tour-nav">
+          <button class="btn" id="tourPrev">上一步</button>
+          <button class="btn primary" id="tourNext">下一步</button>
+        </div>
+      </div>
+      <div class="tour-steps" id="tourSteps"></div>
+      <div class="tour-desc" id="tourDesc"></div>
     </div>
+
+    <h2 class="vh">四大核心场景</h2>
+    <p class="vsub">点选任意场景，下方直接查看「处理前 → 规则 → 处理结果」的双栏对照；也可按右上角导览的 4 步顺序讲完全程。</p>
+    <div class="scene-cards" id="sceneCards"></div>
+    <div id="sceneDetail"></div>
   </section>
 
   <section class="view" id="view-audit">
-    <h2 class="vh">审计追溯 · 一笔凭证的证据链</h2>
+    <h2 class="vh">审计证据链 · 一笔凭证的完整追溯</h2>
     <p class="vsub">从整本记账凭证到审计提取，全链路中间产物可追溯（基于 sample_data 生成假数据的真实现场回放）。</p>
     <div class="audit-grid">
       <div class="panel">
@@ -253,9 +344,48 @@ td .flow{color:var(--dim);font-family:var(--mono);font-size:11px;max-width:330px
   </section>
 
   <section class="view" id="view-kpi">
-    <h2 class="vh">效能指标</h2>
+    <h2 class="vh">效能与口径</h2>
     <p class="vsub">口径来自 README 的业务记录，本演示作为示意展示（非实测基准）。</p>
     <div class="panel"><div class="kpi-bars" id="kpiBars"></div><div class="kpi-note" id="kpiNote"></div></div>
+  </section>
+
+  <section class="view" id="view-arch">
+    <h2 class="vh">底层架构与脚本目录</h2>
+    <p class="vsub">演示层背后的脚本全景：数据流功能地图、脚本全目录、版本谱系与公开代码样本（业务脚本实现未公开，回放为真实执行的采集快照）。</p>
+    <div class="stats" id="stats"></div>
+
+    <div class="sect-t"><span>数据流功能地图</span><span class="line"></span></div>
+    <p class="vsub" id="mapSub"></p>
+    <div class="toolbar">
+      <div class="chips" id="stageChips"></div>
+      <span class="chip" id="allVerChip">全部版本（含历史）</span>
+      <input type="search" id="search" placeholder="搜索脚本 / 用途 / 产物…">
+      <div class="legend">
+        <span><i></i>脚本间数据流（悬停查看中间产物）</span>
+        <span><i class="ext"></i>外部数据源输入 ⇐</span>
+      </div>
+    </div>
+    <div class="map-wrap"><svg id="mapSvg"></svg></div>
+
+    <div class="sect-t"><span>脚本全目录</span><span class="line"></span><span style="color:var(--dim);font-weight:400;font-size:12px" id="catCount"></span></div>
+    <div class="catalog">
+      <table>
+        <thead><tr><th style="width:200px">脚本</th><th>用途</th><th style="width:64px">阶段</th><th style="width:86px">状态</th><th style="width:52px">核心</th><th>数据流</th><th style="width:74px">回放</th></tr></thead>
+        <tbody id="catBody"></tbody>
+      </table>
+    </div>
+
+    <div class="sect-t"><span>版本谱系</span><span class="line"></span><span style="color:var(--dim);font-weight:400;font-size:12px" id="linCount"></span></div>
+    <div class="lineage-list" id="lineageList"></div>
+
+    <div class="sect-t"><span>公开代码样本</span><span class="line"></span></div>
+    <p class="vsub">以下 4 个脚本代码已公开、可本地运行（运行方式见仓库 README 的「代码样本」一节）。</p>
+    <div class="cs-grid" id="codeSamples"></div>
+
+    <details class="arch-fold">
+      <summary>阶段流水线 · 按业务阶段分组的脚本卡片</summary>
+      <div class="pipeline" id="pipeline"></div>
+    </details>
   </section>
 </main>
 
@@ -331,6 +461,224 @@ function renderTop() {
   }).join("");
 }
 
+/* ============================================================
+ * 核心场景演示（首屏）：4 张业务场景卡 + 双栏「处理前 → 规则 → 处理后」
+ * ============================================================ */
+var SCENES = [
+  {
+    no: "01", step: "发票核验分类", title: "发票批量核验与分类归档",
+    short: "发票文件池与全量台账自动匹配核验，输出分类汇总表与异常清单",
+    desc: "发票文件与全量台账逐张匹配核验，自动按类别汇总，未匹配、重复与无关文件单独列入异常清单。",
+    pain: [
+      "发票按批次散落在文件夹里，人工逐张打开核对，耗时且容易漏看",
+      "对不上台账的发票、重复文件与无关文件夹杂其中，事后追责困难",
+      "分类汇总与金额统计靠手工抄录，口径难以统一"
+    ],
+    rules: [
+      "唯一文件防错配：发票文件与全量台账逐张对应，未匹配文件单独归入「提取失败」",
+      "异常降级不中断：单张异常只记入未处理清单，其余照常提取",
+      "按台账口径自动分类：类别与金额维度自动汇总并合计"
+    ],
+    replays: ["invoice_enhanced", "invoice_category"],
+    labels: { invoice_enhanced: "核验与提取", invoice_category: "分类汇总" }
+  },
+  {
+    no: "02", step: "审批单资料包归集", title: "审批单与附件自动归集成包",
+    short: "审批单标准化命名，附件与关联申请单整包归集，自动生成对应表",
+    desc: "审批单下载后文件名杂乱、附件分散：按规则标准命名，按关键词归集报销单、附件与关联申请单，并输出对应表与报错定位。",
+    pain: [
+      "审批单下载后文件名杂乱无章，找单、改名全靠手工",
+      "报销单、申请单、发票与行程单分散存放，漏归、错配时有发生",
+      "缺件与错配只能逐个打开检查，交接时无从定位"
+    ],
+    rules: [
+      "标准命名：单据类型-申请编号-单据编号-申请人-审批状态-序号，一单一名",
+      "关键词归集：按名单关键词匹配报销单、附件与关联申请单，整包复制合并",
+      "报错定位：缺件与合并失败逐条记录，失败目录明确标记、可追溯"
+    ],
+    replays: ["approval_rename", "namelist_pack"],
+    labels: { approval_rename: "标准化重命名", namelist_pack: "资料包归集" }
+  },
+  {
+    no: "03", step: "凭证防篡改查漏", title: "凭证修改前后防篡改查漏",
+    short: "两版凭证清单自动比对，识别内容修改、换号、新增、删除四类差异",
+    desc: "修改前后的两版凭证清单自动比对，按集合签名与 Jaccard 相似度把差异分为四类，报告可直接交审计核对。",
+    pain: [
+      "凭证被修改后靠人眼逐行比对，改动容易被漏掉",
+      "同一张凭证换号或整行搬家，人工很难与真修改区分",
+      "差异结论需要整理成表格交审计，手工整理耗时且易错"
+    ],
+    rules: [
+      "四分类差异：内容修改 / 换号 / 新增 / 删除，逐条列明",
+      "集合签名 + Jaccard 相似度：内容一致但编号变化识别为「换号」，不误判为两笔差异",
+      "单据数变化自动标记：差异报告直接可交审计核对"
+    ],
+    replays: ["voucher_compare", "voucher_list_compare"],
+    labels: { voucher_compare: "深度比对", voucher_list_compare: "整组比对" }
+  },
+  {
+    no: "04", step: "凭证流水拆分与溯源", title: "整本凭证与流水拆分及溯源",
+    short: "整本凭证与银行流水按凭证号逐份拆分，按审计清单提取并留痕",
+    desc: "整本凭证与银行流水按凭证号拆分为独立文件，审计清单批量提取，全过程产出报告可回溯每一步。",
+    pain: [
+      "整本凭证与银行流水混在一起，逐笔查找只能一页页翻",
+      "审计抽凭时手工复制到独立文件夹，容易错配或漏提",
+      "拆分与提取过程没有记录，事后难以复原每一步"
+    ],
+    rules: [
+      "按年月 + 凭证号逐张拆分为独立文件，页数写入文件名",
+      "按审计清单前缀匹配批量提取，附提取结果报告",
+      "强约束防错配：目录中必须恰好一份流水与一份日记账，行数与页数差异过大直接拒绝"
+    ],
+    replays: ["voucher_split", "audit_extract", "bank_split"],
+    labels: { voucher_split: "凭证拆分", audit_extract: "清单提取", bank_split: "银行流水拆分" }
+  }
+];
+
+var curScene = 0;
+var curSub = 0;
+
+function sceneReplays(sc) {
+  return (sc.replays || []).filter(function (s) { return !!REPLAYS[s]; });
+}
+
+function renderTourSteps() {
+  var steps = document.getElementById("tourSteps");
+  steps.innerHTML = SCENES.map(function (sc, i) {
+    return '<button type="button" class="tour-step' + (i === curScene ? " on" : "") + '" data-scene="' + i + '">' +
+      '<span class="no">' + esc(sc.no) + '</span><span>' + esc(sc.step) + "</span></button>";
+  }).join("");
+  document.getElementById("tourDesc").textContent = "第 " + (curScene + 1) + " / " + SCENES.length + " 步 · " + SCENES[curScene].desc;
+  document.getElementById("tourHint").textContent = "";
+}
+
+function renderSceneCards() {
+  document.getElementById("sceneCards").innerHTML = SCENES.map(function (sc, i) {
+    var n = sceneReplays(sc).length;
+    return '<div class="scene-card' + (i === curScene ? " on" : "") + '" data-scene="' + i + '">' +
+      '<div class="no">场景 ' + esc(sc.no) + "</div>" +
+      '<div class="ttl">' + esc(sc.title) + "</div>" +
+      '<div class="ds">' + esc(sc.short) + "</div>" +
+      '<div class="mt"><span class="badge real">实测回放 ×' + n + "</span></div>" +
+      "</div>";
+  }).join("");
+}
+
+function sceneInputsHtml(sc) {
+  var html = "";
+  sceneReplays(sc).forEach(function (slug) {
+    var rp = REPLAYS[slug];
+    var arr = rp.inputs || [];
+    if (!arr.length) return;
+    html += '<div class="inp-src">' + esc(sc.labels[slug] || rp.title) + '</div><div class="inp-list">' +
+      arr.map(function (x) { return '<span class="inp">' + esc(x) + "</span>"; }).join("") + "</div>";
+  });
+  return html;
+}
+
+function outputCardHtml(o) {
+  return '<div class="out-card"><div class="out-head">▤ <span>' + esc(o.path) + '</span><span class="of">' + esc(o.kind) + " · " + fmtBytes(o.bytes) + '</span></div>' +
+    '<div class="out-prev">' + previewHtml(o) + "</div></div>";
+}
+
+function renderSceneDetail() {
+  var sc = SCENES[curScene];
+  var slugs = sceneReplays(sc);
+  var host = document.getElementById("sceneDetail");
+  if (!slugs.length) { host.innerHTML = ""; return; }
+  if (curSub >= slugs.length) curSub = 0;
+  var rp = REPLAYS[slugs[curSub]];
+  var logText = rp.log || "";
+  var logLines = String(logText).split("\n").length;
+
+  var left =
+    '<div class="panel">' +
+      '<div class="block"><h4>处理前 · 业务痛点</h4><ul class="pain">' + sc.pain.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" +
+      '<div class="block"><h4>原始输入</h4>' + sceneInputsHtml(sc) + "</div>" +
+      '<div class="block"><h4>核心自动化与风控规则</h4><ul class="rules">' + sc.rules.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" +
+    "</div>";
+
+  var subtabs = "";
+  if (slugs.length > 1) {
+    subtabs = '<div class="subtabs">' + slugs.map(function (s, i) {
+      return '<button type="button" class="subtab' + (i === curSub ? " on" : "") + '" data-sub="' + i + '">' + esc(sc.labels[s] || REPLAYS[s].title) + "</button>";
+    }).join("") + "</div>";
+  }
+
+  var outs = (rp.outputs || []).map(outputCardHtml).join("") || '<div class="pv-note">（本回放无产物快照）</div>';
+
+  var right =
+    '<div class="panel">' +
+      '<h4>处理后 · 真实产物直出</h4>' +
+      subtabs +
+      '<div class="rp-meta"><span class="rp-title">' + esc(rp.title) + "</span>" + fidelityBadge(rp) +
+        (rp.duration_s != null ? "<span>耗时 " + rp.duration_s + "s</span>" : "") +
+        (rp.exit_code != null ? "<span>退出码 " + rp.exit_code + "</span>" : "") +
+        (rp.note ? "<span>" + esc(rp.note) + "</span>" : "") +
+      "</div>" +
+      outs +
+      '<details class="log-details"><summary>查看真实执行日志（' + logLines + " 行）</summary>" +
+        '<div class="logbox" id="sceneLogbox">' + logHtml(logText) + "</div>" +
+        '<div class="log-actions"><button class="btn" id="sceneReplayBtn">回放动画</button><button class="btn" id="sceneLogCopy">复制日志</button></div>' +
+      "</details>" +
+    "</div>";
+
+  host.innerHTML =
+    '<div class="sect-t"><span>场景 ' + esc(sc.no) + "｜" + esc(sc.title) + '</span><span class="line"></span><span style="font-size:11.5px;font-weight:400;color:var(--dim)">处理前 → 规则 → 处理后</span></div>' +
+    '<div class="cmp">' + left + right + "</div>";
+
+  host.querySelectorAll("[data-sub]").forEach(function (b) {
+    b.onclick = function () { curSub = parseInt(b.getAttribute("data-sub"), 10); renderSceneDetail(); };
+  });
+  var rb = document.getElementById("sceneReplayBtn");
+  if (rb) rb.onclick = function () { animateLog(document.getElementById("sceneLogbox"), logText); };
+  wireCopy(document.getElementById("sceneLogCopy"), logText);
+}
+
+function selectScene(i) {
+  curScene = Math.max(0, Math.min(SCENES.length - 1, i));
+  curSub = 0;
+  renderTourSteps();
+  renderSceneCards();
+  renderSceneDetail();
+}
+
+/* ============================================================
+ * 日志工具：默认完整显示；「回放动画」逐行播放；「复制日志」复制原文
+ * ============================================================ */
+function logLineHtml(line) {
+  var cls = /失败|错误|Error|Traceback|FAILED|!!!/.test(line) ? "err" : /警告|WARN|警告:/.test(line) ? "warn" : /成功|完成|OK|已创建|已保存|已生成/.test(line) ? "ok" : "";
+  return cls ? '<span class="' + cls + '">' + esc(line) + "</span>" : esc(line);
+}
+function logHtml(log) {
+  return String(log == null ? "" : log).split("\n").map(logLineHtml).join("\n");
+}
+var animTimer = null;
+function animateLog(box, log) {
+  if (!box) return;
+  if (animTimer) { clearInterval(animTimer); animTimer = null; }
+  var lines = String(log == null ? "" : log).split("\n");
+  var i = 0, buf = [];
+  box.textContent = "";
+  animTimer = setInterval(function () {
+    if (i >= lines.length) { clearInterval(animTimer); animTimer = null; return; }
+    buf.push(logLineHtml(lines[i++]));
+    box.innerHTML = buf.join("\n");
+    box.scrollTop = box.scrollHeight;
+  }, 45);
+}
+function wireCopy(btn, text) {
+  if (!btn) return;
+  btn.onclick = function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(String(text || ""));
+    btn.textContent = "已复制";
+    setTimeout(function () { btn.textContent = "复制日志"; }, 1200);
+  };
+}
+
+/* ============================================================
+ * 底层架构页：流水线 / 地图 / 目录 / 版本谱系 / 公开代码样本
+ * ============================================================ */
 var ORDER = { core: 0, active: 1, wip: 2, experiment: 3, broken: 4, legacy: 5, dead: 6 };
 function renderPipeline() {
   var seen = {};
@@ -357,8 +705,8 @@ function renderPipeline() {
     var rest = SCRIPTS.filter(function (s) { return s.stage === st.id && !seen[s.id]; }).length;
     if (rest) {
       var more = el('<div class="card" style="border-left-color:#aebacd;opacity:.9"></div>');
-      more.innerHTML = '<div class="nm" style="color:var(--muted);font-family:var(--sans)">其余 ' + rest + ' 个脚本（历史版本 / 内部工具）</div><div class="pp">在「功能地图 → 脚本全目录」中查看完整清单</div>';
-      more.onclick = function () { switchView("map"); };
+      more.innerHTML = '<div class="nm" style="color:var(--muted);font-family:var(--sans)">其余 ' + rest + ' 个脚本（历史版本 / 内部工具）</div><div class="pp">在「脚本全目录」中查看完整清单</div>';
+      more.onclick = function () { renderCatalog(); };
       col.appendChild(more);
     }
     wrap.appendChild(col);
@@ -595,6 +943,31 @@ function renderCatalog() {
   });
 }
 
+function renderLineages() {
+  var list = D.lineages || [];
+  document.getElementById("linCount").textContent = "共 " + list.length + " 组";
+  document.getElementById("lineageList").innerHTML = list.map(function (l) {
+    var cur = String(l.current || "").split(" + ");
+    return '<div class="lineage"><div class="lh">' + esc(l.family) + '</div><div class="ld">' + esc(l.desc) + "</div><ul>" +
+      (l.members || []).map(function (m) {
+        var isCur = cur.indexOf(m) >= 0;
+        return '<li' + (isCur ? ' class="cur"' : "") + ">" + (isCur ? "▸ " : "") + esc(m) + "</li>";
+      }).join("") + "</ul></div>";
+  }).join("");
+}
+
+function renderCodeSamples() {
+  var list = SCRIPTS.filter(function (s) { return s.code_public; });
+  document.getElementById("codeSamples").innerHTML = list.map(function (s) {
+    return '<div class="cs-card">' +
+      '<div class="cs-t">' + esc(s.purpose) + "</div>" +
+      '<div class="cs-id">' + esc(s.id) + "</div>" +
+      (s.notes && s.notes.length ? "<ul>" + s.notes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>" : "") +
+      '<div class="cs-actions"><button class="btn" data-open="' + esc(s.id) + '">查看功能档案</button></div>' +
+      "</div>";
+  }).join("");
+}
+
 var currentVoucher = null;
 function renderAudit() {
   var A = D.audit || { vouchers: [], steps: [] };
@@ -645,7 +1018,7 @@ function renderKpi() {
       '<div class="krow"><span class="kl">优化后</span><div class="track"><div class="fill after" style="width:' + afterW + '%"></div></div><span class="kv">' + esc(k.after) + "</span></div>" +
       (k.basis ? '<div class="kbasis">推算：' + esc(k.basis) + "</div>" : "") + "</div>";
   }).join("");
-  document.getElementById("kpiNote").textContent = D.kpiNote || "";
+  document.getElementById("kpiNote").textContent = D.kpi_note || D.kpiNote || "";
 }
 
 function openScript(id, showReplay) {
@@ -668,8 +1041,8 @@ function openScript(id, showReplay) {
       '<div class="fm">' + esc(rp.note) + (rp.duration_s != null ? " · 耗时 " + rp.duration_s + "s" : "") +
       (rp.exit_code != null ? " · 退出码 " + rp.exit_code : "") + "</div></div>" +
       '<div class="kv-list">' + kv("输入数据", (rp.inputs || []).join("，")) + "</div>" +
-      '<div class="logbox" id="logbox"></div>' +
-      '<div class="log-actions"><button class="btn" id="replayBtn">重新播放</button><button class="btn" id="logCopy">复制日志</button></div>';
+      '<div class="logbox" id="drLogbox"></div>' +
+      '<div class="log-actions"><button class="btn" id="drReplayBtn">回放动画</button><button class="btn" id="drLogCopy">复制日志</button></div>';
   }
 
   html += '<div class="sec"><div class="st">数据流</div><div class="kv-list">' +
@@ -707,8 +1080,14 @@ function openScript(id, showReplay) {
 
   body.innerHTML = html;
   openDrawer();
-  if (rp && showReplay) startTypewriter(rp.log || "");
-  else if (rp) startTypewriter(rp.log || "");
+  if (rp) {
+    var logText = rp.log || "";
+    var lb = document.getElementById("drLogbox");
+    if (lb) lb.innerHTML = logHtml(logText);
+    var rb = document.getElementById("drReplayBtn");
+    if (rb) rb.onclick = function () { animateLog(document.getElementById("drLogbox"), logText); };
+    wireCopy(document.getElementById("drLogCopy"), logText);
+  }
 }
 function previewHtml(o) {
   var pv = o.preview;
@@ -728,32 +1107,6 @@ function previewHtml(o) {
     return '<div class="pv-text">' + esc(pv.slice(0, 700)) + "</div>";
   }
   return '<div class="pv-note">（无预览）</div>';
-}
-
-var typeTimer = null;
-function startTypewriter(log) {
-  var box = document.getElementById("logbox");
-  if (!box) return;
-  if (typeTimer) clearInterval(typeTimer);
-  var lines = String(log).split("\n");
-  var i = 0, buf = [];
-  box.textContent = "";
-  typeTimer = setInterval(function () {
-    if (i >= lines.length) { clearInterval(typeTimer); typeTimer = null; return; }
-    var line = lines[i++];
-    var cls = /失败|错误|Error|Traceback|FAILED|!!!/.test(line) ? "err" : /警告|WARN|警告:/.test(line) ? "warn" : /成功|完成|OK|已创建|已保存|已生成/.test(line) ? "ok" : "";
-    buf.push(cls ? '<span class="' + cls + '">' + esc(line) + "</span>" : esc(line));
-    box.innerHTML = buf.join("\n");
-    box.scrollTop = box.scrollHeight;
-  }, 45);
-  var btn = document.getElementById("replayBtn");
-  if (btn) btn.onclick = function () { startTypewriter(log); };
-  var cp = document.getElementById("logCopy");
-  if (cp) cp.onclick = function () {
-    navigator.clipboard && navigator.clipboard.writeText(String(log));
-    cp.textContent = "已复制";
-    setTimeout(function () { cp.textContent = "复制日志"; }, 1200);
-  };
 }
 
 function openArtifact(id) {
@@ -786,11 +1139,13 @@ function openDrawer() { document.getElementById("drawer").classList.add("on"); }
 document.getElementById("drClose").onclick = function () { document.getElementById("drawer").classList.remove("on"); };
 document.addEventListener("keydown", function (e) { if (e.key === "Escape") document.getElementById("drClose").click(); });
 
+var VIEWS = ["scenes", "audit", "kpi", "arch"];
+var VIEW_ALIAS = { overview: "scenes", map: "arch", lineage: "arch" };
 function switchView(name) {
   document.querySelectorAll("nav.tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.view === name); });
   document.querySelectorAll("section.view").forEach(function (v) { v.classList.toggle("on", v.id === "view-" + name); });
   if (location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
-  if (name === "map") renderMap();
+  if (name === "arch") renderMap();
 }
 document.getElementById("tabs").addEventListener("click", function (e) {
   var b = e.target.closest("button");
@@ -798,8 +1153,24 @@ document.getElementById("tabs").addEventListener("click", function (e) {
 });
 document.getElementById("search").addEventListener("input", renderCatalog);
 
+document.getElementById("tourSteps").addEventListener("click", function (ev) {
+  var b = ev.target.closest("[data-scene]");
+  if (b) selectScene(parseInt(b.getAttribute("data-scene"), 10));
+});
+document.getElementById("sceneCards").addEventListener("click", function (ev) {
+  var b = ev.target.closest("[data-scene]");
+  if (b) selectScene(parseInt(b.getAttribute("data-scene"), 10));
+});
+document.getElementById("tourPrev").onclick = function () { selectScene((curScene + SCENES.length - 1) % SCENES.length); };
+document.getElementById("tourNext").onclick = function () { selectScene((curScene + 1) % SCENES.length); };
+document.getElementById("codeSamples").addEventListener("click", function (ev) {
+  var b = ev.target.closest("[data-open]");
+  if (b) openScript(b.getAttribute("data-open"), true);
+});
+
 (function init() {
   renderTop();
+  selectScene(0);
   renderPipeline();
   renderStageChips();
   var avc = document.getElementById("allVerChip");
@@ -810,10 +1181,13 @@ document.getElementById("search").addEventListener("input", renderCatalog);
   };
   renderMap();
   renderCatalog();
+  renderLineages();
+  renderCodeSamples();
   renderAudit();
   renderKpi();
-  var h = (location.hash || "#overview").slice(1);
-  switchView(["overview", "map", "audit", "kpi"].indexOf(h) >= 0 ? h : "overview");
+  var h = (location.hash || "#scenes").slice(1);
+  h = VIEW_ALIAS[h] || h;
+  switchView(VIEWS.indexOf(h) >= 0 ? h : "scenes");
   var qs = new URLSearchParams(location.search);
   if (qs.get("open")) setTimeout(function () { openScript(qs.get("open"), true); }, 60);
 })();
