@@ -3,276 +3,286 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>L2C-Auto-Console · 业财流转自动化控制台</title>
+<title>L2C-Auto-Console · 业财自动化演示台</title>
 <style>
 :root{
-  --bg:#f4f6fa; --bg2:#edf1f7; --panel:#ffffff; --panel2:#f5f8fd;
-  --line:#dfe6f0; --line2:#c9d4e6;
-  --text:#1e2a3d; --muted:#5c6c85; --dim:#8a99b0;
-  --accent:#0284c7; --accent2:#06b6d4;
-  --ok:#059669; --warn:#b45309; --danger:#dc2626; --purple:#7c3aed; --gray:#64748b;
+  --bg:#ffffff; --block:#f8fafc; --panel:#ffffff;
+  --line:#e2e8f0; --line2:#cbd5e1;
+  --text:#0f172a; --sub:#475569; --dim:#94a3b8;
+  --accent:#1d4ed8;
   --mono:"Cascadia Code","JetBrains Mono",Consolas,"Courier New",monospace;
   --sans:"Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:13px;line-height:1.55;overflow-x:hidden}
-::selection{background:rgba(2,132,199,.22)}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.7}
+::selection{background:rgba(29,78,216,.14)}
 ::-webkit-scrollbar{width:9px;height:9px}
-::-webkit-scrollbar-thumb{background:#c6d2e2;border-radius:5px}
+::-webkit-scrollbar-thumb{background:#d7dee8;border-radius:5px}
 ::-webkit-scrollbar-track{background:transparent}
 
 #err{position:fixed;left:0;right:0;top:0;z-index:999;background:#7f1d1d;color:#fff;padding:8px 16px;font-family:var(--mono);font-size:12px;display:none;white-space:pre-wrap}
 
-header.top{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(255,255,255,.92));backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.top-inner{display:flex;align-items:center;gap:26px;padding:12px 26px}
-.brand{display:flex;align-items:baseline;gap:12px;white-space:nowrap}
-.brand .logo{font-family:var(--mono);font-weight:700;font-size:17px;letter-spacing:.5px;color:var(--text)}
+/* ---------- 顶栏（≤56px，双模式） ---------- */
+header.top{height:56px;border-bottom:1px solid var(--line);background:#fff}
+.top-inner{height:100%;display:flex;align-items:center;gap:24px;padding:0 24px}
+.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+.brand .logo{font-family:var(--mono);font-weight:700;font-size:15px;letter-spacing:.4px;color:var(--text)}
 .brand .logo b{color:var(--accent)}
-.brand .sub{color:var(--muted);font-size:12px}
-nav.tabs{display:flex;gap:4px}
-nav.tabs button{background:transparent;border:1px solid transparent;color:var(--muted);padding:6px 15px;border-radius:7px;cursor:pointer;font-size:13px;font-family:var(--sans)}
-nav.tabs button:hover{color:var(--text);background:var(--panel)}
-nav.tabs button.on{color:var(--accent);background:#e9f5fd;border-color:#bcdcf3}
-.top-meta{margin-left:auto;display:flex;gap:18px;color:var(--dim);font-size:12px;white-space:nowrap}
-.top-meta b{color:var(--muted);font-family:var(--mono)}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle}
-.dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.brand .sub{color:var(--sub);font-size:12.5px}
+.progress{margin:0 auto;display:flex;align-items:center;gap:12px}
+.progress .dots{display:flex;gap:7px}
+.progress .dot{width:9px;height:9px;border-radius:50%;background:var(--line);cursor:pointer;border:none;padding:0}
+.progress .dot.on{background:var(--accent)}
+.progress .cnt{font-family:var(--mono);font-size:13px;color:var(--sub);min-width:44px;text-align:center}
+.mode-btn{background:#fff;border:1px solid var(--line);color:var(--sub);border-radius:8px;padding:7px 14px;cursor:pointer;font-size:13px;font-family:var(--sans);white-space:nowrap}
+.mode-btn:hover{border-color:var(--accent);color:var(--accent)}
+body.arch-on .progress{visibility:hidden}
 
-main{padding:22px 26px 60px;max-width:1680px;margin:0 auto}
-section.view{display:none}
-section.view.on{display:block}
-h2.vh{font-size:15px;font-weight:600;margin-bottom:4px}
-p.vsub{color:var(--muted);font-size:12px;margin-bottom:18px}
+/* ---------- PPT 演示区 ---------- */
+#ppt{height:calc(100vh - 56px);display:flex;flex-direction:column}
+.slides{flex:1;position:relative;overflow:hidden;min-height:0}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:30px 48px 12px;min-height:0}
+.slide.on{display:flex;animation:fadein .18s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.ppt-foot{display:flex;justify-content:center;gap:14px;padding:8px 0 12px}
+.nav-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--sub);font-size:17px;cursor:pointer;line-height:1}
+.nav-btn:hover{border-color:var(--accent);color:var(--accent)}
+body.arch-on #ppt{display:none}
 
-/* ---------- 价值头图 + 90 秒导览 ---------- */
-.hero{background:linear-gradient(135deg,#eaf5fe,#f7fbff 55%,#eefaf6);border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-bottom:16px}
-.hero .eyebrow{font-size:11.5px;letter-spacing:.12em;color:var(--accent);font-weight:700;margin-bottom:8px}
-.hero h1{font-size:24px;line-height:1.35;margin-bottom:8px;color:var(--text)}
-.hero .lead{color:var(--muted);font-size:13.5px;max-width:980px;line-height:1.7}
-.hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.hero-tags .tag{font-size:11.5px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:2px 10px}
+.page-tag{font-size:12.5px;font-weight:700;color:var(--accent);letter-spacing:.08em;margin-bottom:6px}
+h2.slide-title{font-size:26px;font-weight:800;line-height:1.3;margin-bottom:8px}
+.flow-strip{display:inline-flex;align-items:center;background:var(--block);border:1px solid var(--line);border-radius:8px;padding:5px 14px;font-size:13.5px;color:var(--sub);font-family:var(--mono)}
+.slide-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:16px}
+.slide-head .hl{min-width:0}
 
-.tour{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:20px}
-.tour-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.tour-head b{font-size:13.5px}
-.tour-hint{color:var(--dim);font-size:11.5px;margin-left:8px}
-.tour-nav{display:flex;gap:6px}
-.tour-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.tour-step{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;cursor:pointer;font-size:12.5px;color:var(--muted);text-align:left;font-family:var(--sans)}
-.tour-step .no{font-family:var(--mono);font-weight:700;color:var(--dim)}
-.tour-step.on{background:#e9f5fd;border-color:var(--accent);color:var(--accent);font-weight:600}
-.tour-step.on .no{color:var(--accent)}
-.tour-desc{margin-top:9px;color:var(--muted);font-size:12px;line-height:1.6}
+/* 子切换（回放 / 文件） */
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:48%}
+.subtab{border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:16px;padding:4px 12px;font-size:12.5px;cursor:pointer;font-family:var(--sans)}
+.subtab:hover{border-color:var(--line2);color:var(--text)}
+.subtab.on{border-color:var(--accent);color:var(--accent);font-weight:600;background:#eff6ff}
 
-/* ---------- 场景卡片 ---------- */
-.scene-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
-.scene-card{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--line2);border-radius:11px;padding:13px 14px;cursor:pointer;transition:border-color .12s,box-shadow .12s,transform .12s}
-.scene-card:hover{transform:translateY(-1px);border-color:var(--line2)}
-.scene-card.on{border-color:var(--accent);border-top-color:var(--accent);box-shadow:0 6px 22px rgba(2,132,199,.14)}
-.scene-card .no{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.06em}
-.scene-card .ttl{font-size:14px;font-weight:700;margin:4px 0 5px}
-.scene-card .ds{color:var(--muted);font-size:11.5px;line-height:1.55}
-.scene-card .mt{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+/* ---------- Slide 1 封面 ---------- */
+.cover{margin:auto 0;max-width:1180px;width:100%}
+.eyebrow{font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.14em;margin-bottom:14px}
+h1.cover-title{font-size:34px;font-weight:800;line-height:1.25;margin-bottom:14px}
+p.cover-sub{font-size:16px;color:var(--sub);max-width:1000px;margin-bottom:28px}
+.kpis{display:flex;gap:18px;margin-bottom:12px}
+.kpi-card{flex:1;background:var(--block);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.kpi-card .kl{font-size:13px;color:var(--sub);margin-bottom:8px}
+.kpi-card .ki{font-size:34px;font-weight:800;color:var(--accent);font-family:var(--mono);line-height:1.15}
+.kpi-card .kv{font-size:13px;color:var(--sub);margin-top:8px;font-family:var(--mono)}
+.cover-note{font-size:12px;color:var(--dim);margin-bottom:30px}
+.cover-hint{font-size:13px;color:var(--dim)}
 
-/* ---------- 双栏对比 ---------- */
-.cmp{display:grid;grid-template-columns:minmax(300px,.82fr) 1.5fr;gap:14px;margin-bottom:10px}
-.cmp .panel{padding:16px;min-width:0}
-.cmp h4{font-size:12px;color:var(--dim);letter-spacing:.04em;margin:0 0 8px;font-weight:600}
-.cmp .block{margin-bottom:14px}
-.cmp .block:last-child{margin-bottom:0}
-.pain,.rules{margin:0;padding:0}
-.pain li,.rules li{font-size:12.5px;line-height:1.65;margin:0 0 5px 16px;color:var(--text)}
-.pain li{color:var(--muted)}
-.inp-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
-.inp{font-family:var(--mono);font-size:11px;background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:3px 8px;word-break:break-all}
-.inp-src{color:var(--dim);font-size:11px;margin:0 0 3px}
-.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.subtab{background:var(--panel);border:1px solid var(--line2);color:var(--muted);padding:4px 12px;border-radius:20px;font-size:12px;cursor:pointer;font-family:var(--sans)}
-.subtab.on{background:#e9f5fd;border-color:var(--accent);color:var(--accent);font-weight:600}
-.rp-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:10px}
-.rp-meta .rp-title{font-weight:600;color:var(--text);font-size:13px}
-.log-details{margin-top:12px;border:1px solid var(--line2);border-radius:9px;background:var(--panel)}
-.log-details summary{cursor:pointer;padding:8px 12px;font-size:12px;color:var(--muted);user-select:none}
-.log-details[open] summary{border-bottom:1px solid var(--line)}
-.log-details .logbox{border:none;border-radius:0}
-.log-details .log-actions{padding:0 12px 10px}
+/* ---------- Slide 2 三列全景 ---------- */
+.arch3{flex:1;display:grid;grid-template-columns:1fr 56px 1.22fr 56px 1fr;min-height:0;align-items:stretch}
+.pcol{display:flex;flex-direction:column;gap:12px;min-height:0}
+.pcol-h{font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.06em}
+.sys{border:1px solid var(--line);border-radius:10px;padding:12px 15px;flex:1;display:flex;flex-direction:column;justify-content:center}
+.sys .t{font-size:15px;font-weight:700;margin-bottom:3px}
+.sys .d{font-size:12.5px;color:var(--sub);line-height:1.6}
+.arrows{display:flex;flex-direction:column;justify-content:space-around;align-items:center;color:#cbd5e1;font-size:20px}
+.hub{background:var(--block);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.hub .t{font-size:15px;font-weight:700;margin-bottom:2px}
+.hub .keys{font-size:12.5px;color:var(--accent);font-weight:700}
+.linkcard{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:11px 15px;background:#fff;cursor:pointer;flex:1;text-align:left;font-family:var(--sans)}
+.linkcard:hover{border-color:var(--accent);background:#eff6ff}
+.linkcard .t{font-size:15px;font-weight:700;color:var(--text)}
+.linkcard .d{font-size:12.5px;color:var(--sub);margin-top:2px;line-height:1.55}
+.hub-counts{font-size:12.5px;color:var(--dim);line-height:1.6;padding:0 2px}
 
-/* ---------- 底层架构页 ---------- */
-.arch-fold{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:14px 0}
-.arch-fold summary{cursor:pointer;font-size:12.5px;color:var(--muted)}
-.arch-fold[open] summary{margin-bottom:12px}
-.lineage-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.lineage{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.lineage .lh{font-size:12.5px;font-weight:600}
-.lineage .ld{color:var(--muted);font-size:11.5px;margin:3px 0 7px;line-height:1.55}
-.lineage ul{list-style:none;padding:0;margin:0}
-.lineage li{font-family:var(--mono);font-size:11px;color:var(--muted);padding:1px 0;word-break:break-all}
-.lineage li.cur{color:var(--accent);font-weight:600}
-.cs-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.cs-card{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:13px 14px}
-.cs-card .cs-id{font-family:var(--mono);font-size:11px;color:var(--dim);margin-bottom:6px;word-break:break-all}
-.cs-card .cs-t{font-size:12.5px;font-weight:600;line-height:1.6;margin-bottom:8px}
-.cs-card ul{margin:0;padding-left:16px;font-size:11.5px;color:var(--muted);line-height:1.6}
-.cs-card .cs-actions{margin-top:10px}
+/* ---------- 链路页（Slide 3-5） ---------- */
+.link-body{flex:1;display:grid;grid-template-columns:35fr 65fr;gap:0;min-height:0}
+.left-col{padding-right:30px;min-height:0;overflow:auto}
+.left-col .block{margin-bottom:24px}
+.left-col h4{font-size:13px;color:var(--dim);letter-spacing:.06em;margin-bottom:10px;font-weight:700}
+.left-col ul{margin:0;padding:0;list-style:none}
+.left-col li{position:relative;margin:0 0 10px 20px;font-size:15.5px;color:var(--text)}
+.left-col li::before{content:"";position:absolute;left:-16px;top:11px;width:7px;height:7px;border-radius:50%;background:var(--accent);opacity:.85}
+.left-col li.pain{color:var(--sub)}
+.right-col{border-left:1px solid var(--line);padding-left:30px;display:flex;flex-direction:column;min-height:0}
+.prod-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.ftabs{display:flex;gap:6px;flex-wrap:wrap}
+.fsel{border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:13px;color:var(--text);background:#fff;max-width:420px;font-family:var(--sans)}
+.prod-caption{font-size:12.5px;color:var(--dim);font-family:var(--mono);word-break:break-all;margin-bottom:8px}
+.prod-view{flex:1;min-height:0;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:#fff}
+.prod-foot{margin-top:10px;display:flex;justify-content:flex-end;align-items:center;gap:14px}
+.linklike{background:none;border:none;color:var(--accent);cursor:pointer;font-size:13px;font-family:var(--sans);padding:2px 0}
+.linklike:hover{text-decoration:underline}
+.sim-box{border:1px dashed var(--line2);border-radius:10px;background:var(--block);padding:28px 30px;font-size:14.5px;color:var(--sub)}
+.pv-note{color:var(--dim);font-size:12.5px;font-family:var(--sans)}
+.pv-pages{font-size:13px;color:var(--sub);margin-bottom:10px;font-family:var(--mono)}
+.pv-table{width:100%;border-collapse:collapse;font-size:13px;font-family:var(--mono)}
+.pv-table td,.pv-table th{border:1px solid var(--line);padding:8px 12px;white-space:nowrap}
+.pv-table th{background:var(--block);color:var(--sub);font-weight:600;text-align:left}
+.pv-table tbody tr:nth-child(even){background:var(--block)}
+.pv-text{font-size:13px;line-height:1.75;white-space:pre-wrap;word-break:break-all;color:var(--text);font-family:var(--mono)}
 
+/* ---------- Slide 6 审计收尾 ---------- */
+.audit6{flex:1;display:grid;grid-template-columns:35fr 65fr;gap:0;min-height:0}
+.audit-l{padding-right:30px;min-height:0;overflow:auto}
+.audit-r{border-left:1px solid var(--line);padding-left:30px;min-height:0;overflow:auto}
+.vsel{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.vsel button{background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 14px;color:var(--text);cursor:pointer;text-align:left;font-family:var(--mono);font-size:14px}
+.vsel button.on{border-color:var(--accent);background:#eff6ff}
+.vsel button .v{font-size:15px;font-weight:700;color:var(--text)}
+.vsel button .s{color:var(--sub);font-size:12.5px;margin-top:2px;font-family:var(--sans)}
+.kv-list{display:flex;flex-direction:column;gap:8px}
+.kv-item{background:var(--block);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:13px}
+.kv-item .kk{color:var(--dim);font-size:12px;margin-bottom:2px}
+.kv-item .vv{font-family:var(--mono);font-size:12.5px;word-break:break-all}
+.chain{position:relative;padding-left:26px}
+.chain::before{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:2px;background:var(--line2)}
+.step{position:relative;margin-bottom:16px}
+.step::before{content:"";position:absolute;left:-24px;top:7px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--accent)}
+.step .st{font-weight:700;font-size:15px}
+.step .sd{color:var(--sub);font-size:13px;margin-top:2px}
+.step .files{margin-top:7px;display:flex;flex-direction:column;gap:4px}
+.file-line{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12.5px;background:var(--block);border:1px solid var(--line);border-radius:6px;padding:4px 10px}
+.file-line .fi{color:var(--accent)}
+.file-line .fs{margin-left:auto;color:var(--dim);font-size:12px;white-space:nowrap}
+.audit-note{color:var(--dim);font-size:13px;margin-top:12px;line-height:1.7}
+
+/* ---------- 底层架构视图 ---------- */
+#arch{display:none;padding:26px 40px 60px;max-width:1680px;margin:0 auto}
+body.arch-on #arch{display:block}
+h2.vh{font-size:20px;font-weight:800;margin-bottom:4px}
+p.vsub{color:var(--sub);font-size:13px;margin-bottom:18px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;position:relative;overflow:hidden}
-.stat::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);opacity:.7}
+.stat{background:var(--block);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
 .stat .n{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--text)}
-.stat .n small{font-size:13px;color:var(--muted);font-weight:400;margin-left:4px}
-.stat .l{color:var(--muted);font-size:12px;margin-top:2px}
-.stat.g::after{background:var(--ok)} .stat.p::after{background:var(--purple)} .stat.w::after{background:var(--warn)}
-
-.pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
-.pipe-col{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:220px}
-.pipe-head{border-bottom:1px dashed var(--line2);padding-bottom:8px;margin-bottom:10px}
-.pipe-head .t{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
-.pipe-head .t .ic{font-family:var(--mono);color:var(--accent)}
-.pipe-head .d{color:var(--dim);font-size:11px;margin-top:3px;line-height:1.45}
-.card{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gray);border-radius:9px;padding:10px 12px;margin-bottom:9px;cursor:pointer;transition:transform .12s,border-color .12s,background .12s}
-.card:hover{transform:translateY(-1px);border-color:var(--line2);background:var(--panel2)}
-.card .nm{font-size:13px;font-weight:600;font-family:var(--mono);word-break:break-all}
-.card .pp{color:var(--muted);font-size:11.5px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.card .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.badge{font-size:10.5px;padding:1px 7px;border-radius:20px;border:1px solid;white-space:nowrap;line-height:1.6}
-.badge.real{color:var(--ok);border-color:rgba(5,150,105,.4);background:rgba(5,150,105,.08)}
-.badge.sim{color:var(--warn);border-color:rgba(180,83,9,.4);background:rgba(180,83,9,.08)}
-.badge.doc{color:var(--dim);border-color:var(--line2);background:transparent}
-.badge.core{color:#047857;border-color:rgba(4,120,87,.35);background:rgba(4,120,87,.07)}
-.badge.active{color:var(--accent);border-color:rgba(2,132,199,.35);background:rgba(2,132,199,.07)}
-.badge.wip{color:var(--warn);border-color:rgba(180,83,9,.35);background:rgba(180,83,9,.07)}
-.badge.broken{color:var(--danger);border-color:rgba(220,38,38,.4);background:rgba(220,38,38,.08)}
-.badge.legacy{color:var(--gray);border-color:#aebacd;background:rgba(100,116,139,.08)}
-.badge.dead{color:#64748b;border-color:#b6c2d4;background:rgba(100,116,139,.06)}
-.badge.experiment{color:var(--purple);border-color:rgba(124,58,237,.35);background:rgba(124,58,237,.07)}
-
+.stat .n small{font-size:13px;color:var(--sub);font-weight:400;margin-left:4px}
+.stat .l{color:var(--sub);font-size:12.5px;margin-top:2px}
+.sect-t{font-size:14px;font-weight:700;margin:28px 0 10px;color:var(--text);display:flex;align-items:center;gap:8px}
+.sect-t .line{flex:1;height:1px;background:var(--line)}
 .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:4px 12px;border-radius:20px;font-size:12px;cursor:pointer;user-select:none}
+.chip{background:#fff;border:1px solid var(--line);color:var(--sub);padding:4px 12px;border-radius:20px;font-size:12.5px;cursor:pointer;user-select:none}
 .chip:hover{border-color:var(--line2);color:var(--text)}
-.chip.on{background:#e9f5fd;border-color:var(--accent);color:var(--accent)}
-.toolbar input[type=search]{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:5px 12px;border-radius:7px;font-size:12.5px;width:250px;outline:none;font-family:var(--sans)}
+.chip.on{background:#eff6ff;border-color:var(--accent);color:var(--accent)}
+.toolbar input[type=search]{background:#fff;border:1px solid var(--line);color:var(--text);padding:6px 12px;border-radius:8px;font-size:13px;width:260px;outline:none;font-family:var(--sans)}
 .toolbar input[type=search]:focus{border-color:var(--accent)}
-.toolbar select{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:5px 10px;border-radius:7px;font-size:12.5px;outline:none}
-.legend{margin-left:auto;display:flex;gap:14px;color:var(--dim);font-size:11.5px;align-items:center}
+.legend{margin-left:auto;display:flex;gap:14px;color:var(--dim);font-size:12px;align-items:center}
 .legend i{display:inline-block;width:16px;height:0;border-top:2px solid var(--accent);vertical-align:middle;margin-right:5px}
-.legend i.con{border-top:2px dashed var(--purple)}
-.legend i.ext{border-top:2px dotted var(--warn)}
-
-.map-wrap{background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow:auto;margin-bottom:22px}
+.legend i.ext{border-top:2px dotted var(--sub)}
+.map-wrap{background:var(--block);border:1px solid var(--line);border-radius:12px;overflow:auto;margin-bottom:22px}
 #mapSvg{display:block}
-
-.catalog{background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-table{width:100%;border-collapse:collapse;font-size:12.5px}
-thead th{position:sticky;top:0;background:#f0f4fa;text-align:left;padding:9px 12px;color:var(--muted);font-weight:600;font-size:11.5px;border-bottom:1px solid var(--line2);white-space:nowrap;z-index:2}
-tbody td{padding:8px 12px;border-bottom:1px solid #eaeff7;vertical-align:top}
+.catalog{background:var(--block);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{position:sticky;top:0;background:#f1f5f9;text-align:left;padding:9px 12px;color:var(--sub);font-weight:600;font-size:12.5px;border-bottom:1px solid var(--line2);white-space:nowrap;z-index:2}
+tbody td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 tbody tr{cursor:pointer}
-tbody tr:hover{background:#f7fafd}
-td .snm{font-family:var(--mono);font-size:12px;color:var(--text);word-break:break-all}
-td .sp{color:var(--muted);font-size:11.5px;max-width:420px}
-td .flow{color:var(--dim);font-family:var(--mono);font-size:11px;max-width:330px;word-break:break-all}
-.sect-t{font-size:13px;font-weight:600;margin:26px 0 10px;color:var(--text);display:flex;align-items:center;gap:8px}
-.sect-t .line{flex:1;height:1px;background:var(--line)}
-
-.audit-grid{display:grid;grid-template-columns:1fr 1.35fr;gap:16px}
-.panel{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px}
-.panel h3{font-size:13px;font-weight:600;margin-bottom:12px;color:var(--text)}
-.vsel{display:flex;gap:8px;margin-bottom:14px}
-.vsel button{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text);cursor:pointer;text-align:left;font-family:var(--mono)}
-.vsel button.on{border-color:var(--accent);background:#e9f5fd}
-.vsel button .v{font-size:15px;font-weight:700;color:var(--text)}
-.vsel button .s{color:var(--muted);font-size:11px;margin-top:2px}
-.chain{position:relative;padding-left:26px}
-.chain::before{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,var(--accent),rgba(56,189,248,.06))}
-.step{position:relative;margin-bottom:16px}
-.step::before{content:"";position:absolute;left:-24px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--panel);border:2px solid var(--accent);box-shadow:0 0 8px rgba(56,189,248,.5)}
-.step .st{font-weight:600;font-size:12.5px}
-.step .sd{color:var(--muted);font-size:11.5px;margin-top:2px}
-.step .files{margin-top:7px;display:flex;flex-direction:column;gap:4px}
-.file-line{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 9px}
-.file-line .fi{color:var(--accent)}
-.file-line .fs{margin-left:auto;color:var(--dim);font-size:11px;white-space:nowrap}
-.audit-note{color:var(--dim);font-size:11.5px;margin-top:12px;line-height:1.6}
-
+tbody tr:hover{background:#f8fafc}
+td .snm{font-family:var(--mono);font-size:12.5px;color:var(--text);word-break:break-all}
+td .sp{color:var(--sub);font-size:12.5px;max-width:420px}
+td .flow{color:var(--dim);font-family:var(--mono);font-size:12px;max-width:330px;word-break:break-all}
+.badge{font-size:11.5px;padding:1px 8px;border-radius:20px;border:1px solid var(--line);background:var(--block);color:var(--sub);white-space:nowrap;line-height:1.7}
+.badge,.badge.real,.badge.sim,.badge.doc,.badge.core,.badge.active,.badge.wip,.badge.broken,.badge.legacy,.badge.dead,.badge.experiment{color:var(--sub);border-color:var(--line);background:var(--block)}
+.pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.pipe-col{background:var(--block);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:200px}
+.pipe-head{border-bottom:1px dashed var(--line2);padding-bottom:8px;margin-bottom:10px}
+.pipe-head .t{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.pipe-head .t .ic{font-family:var(--mono);color:var(--accent)}
+.pipe-head .d{color:var(--dim);font-size:12px;margin-top:3px;line-height:1.5}
+.card{background:#fff;border:1px solid var(--line);border-left:3px solid var(--line2);border-radius:9px;padding:10px 12px;margin-bottom:9px;cursor:pointer;transition:border-color .12s,background .12s}
+.card:hover{border-color:var(--line2);background:#fbfdff}
+.card .nm{font-size:13px;font-weight:600;font-family:var(--mono);word-break:break-all}
+.card .pp{color:var(--sub);font-size:12px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.panel{background:var(--block);border:1px solid var(--line);border-radius:12px;padding:16px}
+.panel h3{font-size:14px;font-weight:700;margin-bottom:12px;color:var(--text)}
 .kpi-bars{display:flex;flex-direction:column;gap:16px}
-.kbar .khead{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px}
-.kbar .khead .kk{font-weight:600}
-.kbar .khead .ki{font-family:var(--mono);color:var(--ok);font-weight:700}
-.krow{display:grid;grid-template-columns:110px 1fr 170px;gap:10px;align-items:center;font-size:12px;margin-bottom:5px}
-.krow .kl{color:var(--muted);text-align:right}
-.krow .track{background:#e8edf5;border-radius:6px;height:18px;overflow:hidden;display:flex}
+.kbar .khead{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:6px}
+.kbar .khead .kk{font-weight:700}
+.kbar .khead .ki{font-family:var(--mono);color:var(--accent);font-weight:700}
+.krow{display:grid;grid-template-columns:110px 1fr 170px;gap:10px;align-items:center;font-size:12.5px;margin-bottom:5px}
+.krow .kl{color:var(--sub);text-align:right}
+.krow .track{background:#eef2f7;border-radius:6px;height:18px;overflow:hidden;display:flex}
 .krow .fill{height:100%;border-radius:6px}
-.krow .fill.before{background:linear-gradient(90deg,#a9b6ca,#c3cedd)}
-.krow .fill.after{background:linear-gradient(90deg,#0284c7,#22d3ee)}
-.krow .kv{font-family:var(--mono);color:var(--text);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kbasis{color:var(--dim);font-size:11px;line-height:1.55;margin:2px 0 12px 120px}
-.kpi-note{margin-top:20px;color:var(--dim);font-size:11.5px;border-top:1px dashed var(--line2);padding-top:12px;line-height:1.7}
+.krow .fill.before{background:#c3cedd}
+.krow .fill.after{background:var(--accent)}
+.krow .kv{font-family:var(--mono);color:var(--text);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kbasis{color:var(--dim);font-size:12px;line-height:1.6;margin:2px 0 12px 120px}
+.kpi-note{margin-top:18px;color:var(--dim);font-size:12.5px;border-top:1px dashed var(--line2);padding-top:12px;line-height:1.7}
+.lineage-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.lineage{background:var(--block);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.lineage .lh{font-size:13.5px;font-weight:700}
+.lineage .ld{color:var(--sub);font-size:12.5px;margin:3px 0 7px;line-height:1.6}
+.lineage ul{list-style:none;padding:0;margin:0}
+.lineage li{font-family:var(--mono);font-size:12px;color:var(--sub);padding:1px 0;word-break:break-all}
+.lineage li.cur{color:var(--accent);font-weight:600}
+.cs-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.cs-card{background:var(--block);border:1px solid var(--line);border-radius:10px;padding:13px 14px}
+.cs-card .cs-id{font-family:var(--mono);font-size:12px;color:var(--dim);margin-bottom:6px;word-break:break-all}
+.cs-card .cs-t{font-size:13.5px;font-weight:600;line-height:1.6;margin-bottom:8px}
+.cs-card ul{margin:0;padding-left:16px;font-size:12.5px;color:var(--sub);line-height:1.6}
+.cs-card .cs-actions{margin-top:10px}
+.arch-fold{background:var(--block);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:14px 0}
+.arch-fold summary{cursor:pointer;font-size:13px;color:var(--sub)}
+.arch-fold[open] summary{margin-bottom:12px}
+.notes{color:var(--sub);font-size:12.5px;line-height:1.7}
+.notes li{margin-bottom:3px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sec{margin-bottom:18px}
+.sec .st{font-size:12px;color:var(--dim);letter-spacing:.08em;margin-bottom:7px}
+.sec .purpose{font-size:14px;line-height:1.7}
+.deps .badge{margin:0 6px 6px 0}
+.dr-info{font-family:var(--mono)}
 
-#drawer{position:fixed;top:0;right:-520px;bottom:0;width:500px;background:#ffffff;border-left:1px solid var(--line2);z-index:80;transition:right .22s ease;display:flex;flex-direction:column;box-shadow:-24px 0 60px rgba(15,23,42,.18)}
+/* ---------- 抽屉 ---------- */
+#drawer{position:fixed;top:0;right:-540px;bottom:0;width:520px;background:#fff;border-left:1px solid var(--line2);z-index:80;transition:right .22s ease;display:flex;flex-direction:column;box-shadow:-20px 0 50px rgba(15,23,42,.12)}
 #drawer.on{right:0}
-.dr-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:12px}
+.dr-head{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:12px}
 .dr-head .dh-t{flex:1}
 .dr-head .dh-t h3{font-size:15px;font-weight:700;word-break:break-all}
-.dr-head .dh-t .p{font-family:var(--mono);color:var(--dim);font-size:11px;margin-top:3px;word-break:break-all}
-.dr-close{background:transparent;border:1px solid var(--line2);color:var(--muted);width:28px;height:28px;border-radius:7px;cursor:pointer;font-size:14px;line-height:1}
-.dr-close:hover{color:#fff;border-color:var(--accent)}
+.dr-head .dh-t .p{font-family:var(--mono);color:var(--dim);font-size:12px;margin-top:3px;word-break:break-all}
+.dr-close{background:#fff;border:1px solid var(--line);color:var(--sub);width:28px;height:28px;border-radius:7px;cursor:pointer;font-size:14px;line-height:1}
+.dr-close:hover{color:var(--accent);border-color:var(--accent)}
 .dr-body{flex:1;overflow-y:auto;padding:16px 20px 40px}
-.sec{margin-bottom:18px}
-.sec .st{font-size:11px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin-bottom:7px}
-.sec .purpose{font-size:13px;line-height:1.65}
-.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.kv-list{display:flex;flex-direction:column;gap:6px}
-.kv-item{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12px}
-.kv-item .kk{color:var(--dim);font-size:10.5px;margin-bottom:2px}
-.kv-item .vv{font-family:var(--mono);font-size:11.5px;word-break:break-all}
 .kv-item ul{margin:0;padding-left:16px}
-.kv-item li{margin:1px 0;font-family:var(--mono);font-size:11.5px}
-.notes{color:var(--muted);font-size:12px;line-height:1.7}
-.notes li{margin-bottom:3px}
-.link{color:var(--accent);cursor:pointer;text-decoration:none}
+.kv-item li{margin:1px 0;font-family:var(--mono);font-size:12.5px}
+.link{color:var(--accent);cursor:pointer}
 .link:hover{text-decoration:underline}
-.logbox{background:#f8fafd;border:1px solid var(--line2);border-radius:9px;padding:12px;font-family:var(--mono);font-size:11.5px;white-space:pre-wrap;word-break:break-all;max-height:320px;overflow-y:auto;color:#334155;line-height:1.6}
-.logbox .ok{color:var(--ok)} .logbox .warn{color:var(--warn)} .logbox .err{color:var(--danger)}
-.log-actions{display:flex;gap:8px;margin-top:8px}
-.btn{background:var(--panel);border:1px solid var(--line2);color:var(--text);border-radius:7px;padding:5px 13px;cursor:pointer;font-size:12px;font-family:var(--sans)}
-.btn:hover{border-color:var(--accent)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.primary:hover{background:#0369a1}
-.out-card{background:var(--panel);border:1px solid var(--line);border-radius:9px;margin-bottom:10px;overflow:hidden}
-.out-head{display:flex;align-items:center;gap:8px;padding:8px 11px;font-family:var(--mono);font-size:11.5px}
-.out-head .of{margin-left:auto;color:var(--dim);white-space:nowrap;font-size:11px}
+.out-card{background:#fff;border:1px solid var(--line);border-radius:9px;margin-bottom:10px;overflow:hidden}
+.out-head{display:flex;align-items:center;gap:8px;padding:8px 11px;font-family:var(--mono);font-size:12.5px}
+.out-head .of{margin-left:auto;color:var(--dim);white-space:nowrap;font-size:12px}
 .out-prev{padding:0 11px 11px;max-height:300px;overflow:auto}
-.pv-table{width:100%;border-collapse:collapse;font-size:11px;font-family:var(--mono)}
-.pv-table td,.pv-table th{border:1px solid #dbe3ef;padding:3px 7px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pv-table th{background:#f0f4fa;color:var(--muted)}
-.pv-note{color:var(--dim);font-size:11px;font-family:var(--mono)}
-.pv-text{background:#f8fafd;border:1px solid var(--line);border-radius:6px;padding:8px;font-family:var(--mono);font-size:11px;white-space:pre-wrap;max-height:180px;overflow:auto;color:#475569}
+.fidelity{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px;background:var(--block)}
+.fidelity .ft{display:flex;align-items:center;gap:10px;font-weight:600;font-size:13px}
+.fidelity .fm{color:var(--sub);font-size:12.5px;margin-top:6px;line-height:1.6}
 
-.fidelity{border:1px solid var(--line2);border-radius:10px;padding:12px 14px;margin-bottom:14px;background:linear-gradient(180deg,rgba(5,150,105,.07),transparent)}
-.fidelity.sim{background:linear-gradient(180deg,rgba(180,83,9,.07),transparent)}
-.fidelity .ft{display:flex;align-items:center;gap:10px;font-weight:600;font-size:12.5px}
-.fidelity .fm{color:var(--muted);font-size:11.5px;margin-top:6px;line-height:1.6}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* ---------- 日志 ---------- */
+.logbox{background:var(--block);border:1px solid var(--line);border-radius:9px;padding:12px 14px;font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;word-break:break-all;max-height:320px;overflow-y:auto;color:#334155;line-height:1.65}
+.logbox .ok{color:#047857} .logbox .warn{color:#b45309} .logbox .err{color:#dc2626}
+.log-actions{display:flex;gap:8px;margin-top:8px}
+.btn{background:#fff;border:1px solid var(--line);color:var(--text);border-radius:7px;padding:5px 13px;cursor:pointer;font-size:12.5px;font-family:var(--sans)}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
 
-@media (max-width:1400px){.pipeline{grid-template-columns:repeat(3,1fr)}}
+/* ---------- 日志弹窗 ---------- */
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;z-index:120;align-items:center;justify-content:center}
+.modal.on{display:flex}
+.modal-box{width:min(920px,92vw);max-height:84vh;background:#fff;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+.modal-head{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.modal-head b{font-size:15px}
+.modal-head .meta{font-size:12.5px;color:var(--dim)}
+.modal-close{margin-left:auto;background:#fff;border:1px solid var(--line);color:var(--sub);width:28px;height:28px;border-radius:7px;cursor:pointer;font-size:14px;line-height:1}
+.modal-close:hover{color:var(--accent);border-color:var(--accent)}
+.modal .logbox{flex:1;margin:14px 18px;max-height:none;min-height:200px}
+.modal .log-actions{padding:0 18px 14px}
+
 @media (max-width:1200px){
-  .scene-cards{grid-template-columns:repeat(2,1fr)}
-  .tour-steps{grid-template-columns:repeat(2,1fr)}
-  .cmp{grid-template-columns:1fr}
-  .lineage-list,.cs-grid{grid-template-columns:1fr}
-  .top-inner{gap:14px}
-  .top-meta{display:none}
-}
-@media (max-width:760px){
-  .scene-cards{grid-template-columns:1fr}
-  .tour-steps{grid-template-columns:1fr}
-  .hero{padding:16px}
-  .hero h1{font-size:19px}
-  main{padding:14px 12px 44px}
-  .audit-grid{grid-template-columns:1fr}
+  .link-body,.audit6{grid-template-columns:1fr;overflow:auto}
+  .left-col,.audit-l{padding-right:0;padding-bottom:16px;overflow:visible}
+  .right-col,.audit-r{border-left:none;padding-left:0;overflow:visible}
+  .arch3{grid-template-columns:1fr;overflow:auto}
+  .arrows{flex-direction:row;justify-content:center;gap:40px;padding:4px 0}
+  .arch3 .pcol{min-height:auto}
+  .kpis{flex-direction:column}
   .stats{grid-template-columns:repeat(2,1fr)}
-  .tour-head{flex-wrap:wrap}
+  .pipeline{grid-template-columns:repeat(2,1fr)}
+  .lineage-list,.cs-grid{grid-template-columns:1fr}
+  .subtabs{max-width:100%;justify-content:flex-start}
+  .slide{padding:22px 22px 10px;overflow:auto}
 }
 </style>
 </head>
@@ -283,76 +293,69 @@ td .flow{color:var(--dim);font-family:var(--mono);font-size:11px;max-width:330px
   <div class="top-inner">
     <div class="brand">
       <div class="logo">L2C<b>-</b>AUTO<b>-</b>CONSOLE</div>
-      <div class="sub">业财流转自动化控制台 · 业务场景演示</div>
+      <div class="sub">业财自动化连接器</div>
     </div>
-    <nav class="tabs" id="tabs">
-      <button data-view="scenes" class="on">核心场景演示</button>
-      <button data-view="audit">审计证据链</button>
-      <button data-view="kpi">效能与口径</button>
-      <button data-view="arch">底层架构与脚本目录</button>
-    </nav>
-    <div class="top-meta" id="topMeta"></div>
+    <div class="progress" id="progress"></div>
+    <button class="mode-btn" id="modeBtn">底层架构与脚本目录</button>
   </div>
 </header>
 
 <main>
-  <section class="view on" id="view-scenes">
-    <div class="hero">
-      <div class="eyebrow">业财自动化 · 演示控制台</div>
-      <h1>把审批、发票、凭证、流水之间的断点自动接起来</h1>
-      <p class="lead">架在飞书审批、网银流水与财务软件之间的轻量级业财自动化连接器，打通「审批归集 → 发票核验 → 凭证查漏 → 审计溯源」核心断点。</p>
-      <div class="hero-tags">
-        <span class="tag">零依赖单文件 · 离线可运行</span>
-        <span class="tag">展示数据为生成的演示假数据</span>
-        <span class="tag">回放为真实执行采集快照</span>
-      </div>
-    </div>
+  <section id="ppt">
+    <div class="slides" id="slides">
 
-    <div class="tour" id="tour">
-      <div class="tour-head">
-        <div><b>90 秒业务导览</b><span class="tour-hint" id="tourHint"></span></div>
-        <div class="tour-nav">
-          <button class="btn" id="tourPrev">上一步</button>
-          <button class="btn primary" id="tourNext">下一步</button>
+      <div class="slide on" id="slide-0">
+        <div class="cover">
+          <div class="eyebrow">业财自动化 · 演示台</div>
+          <h1 class="cover-title">跨系统轻量化业财数据总线</h1>
+          <p class="cover-sub">在零重型 ERP 投入下，用统一主键协议串联「飞书审批 × 税局发票 × 银行流水 × 畅捷通核算 × 管理报表与审计」。</p>
+          <div class="kpis" id="coverKpis"></div>
+          <p class="cover-note" id="coverNote"></p>
+          <div class="cover-hint">键盘 ← / → 翻页 · 下一页为跨系统串联全景图</div>
         </div>
       </div>
-      <div class="tour-steps" id="tourSteps"></div>
-      <div class="tour-desc" id="tourDesc"></div>
-    </div>
 
-    <h2 class="vh">四大核心场景</h2>
-    <p class="vsub">点选任意场景，下方直接查看「处理前 → 规则 → 处理结果」的双栏对照；也可按右上角导览的 4 步顺序讲完全程。</p>
-    <div class="scene-cards" id="sceneCards"></div>
-    <div id="sceneDetail"></div>
-  </section>
+      <div class="slide" id="slide-1"></div>
+      <div class="slide" id="slide-2"></div>
+      <div class="slide" id="slide-3"></div>
+      <div class="slide" id="slide-4"></div>
 
-  <section class="view" id="view-audit">
-    <h2 class="vh">审计证据链 · 一笔凭证的完整追溯</h2>
-    <p class="vsub">从整本记账凭证到审计提取，全链路中间产物可追溯（基于 sample_data 生成假数据的真实现场回放）。</p>
-    <div class="audit-grid">
-      <div class="panel">
-        <h3>凭证选择</h3>
-        <div class="vsel" id="vsel"></div>
-        <div id="vsummary"></div>
+      <div class="slide" id="slide-5">
+        <div class="slide-head">
+          <div class="hl">
+            <div class="page-tag">收尾</div>
+            <h2 class="slide-title">任意一笔支出，5 分钟穿透审批、凭证与归档留痕</h2>
+          </div>
+        </div>
+        <div class="audit6">
+          <div class="audit-l">
+            <div class="vsel" id="vsel"></div>
+            <div id="vsummary"></div>
+          </div>
+          <div class="audit-r">
+            <div class="chain" id="chain"></div>
+            <div class="audit-note" id="auditNote"></div>
+          </div>
+        </div>
       </div>
-      <div class="panel">
-        <h3>证据链</h3>
-        <div class="chain" id="chain"></div>
-        <div class="audit-note" id="auditNote"></div>
-      </div>
+
+    </div>
+    <div class="ppt-foot">
+      <button class="nav-btn" id="prevBtn" title="上一页（←）">‹</button>
+      <button class="nav-btn" id="nextBtn" title="下一页（→）">›</button>
     </div>
   </section>
 
-  <section class="view" id="view-kpi">
-    <h2 class="vh">效能与口径</h2>
-    <p class="vsub">口径来自 README 的业务记录，本演示作为示意展示（非实测基准）。</p>
-    <div class="panel"><div class="kpi-bars" id="kpiBars"></div><div class="kpi-note" id="kpiNote"></div></div>
-  </section>
-
-  <section class="view" id="view-arch">
+  <section id="arch">
     <h2 class="vh">底层架构与脚本目录</h2>
-    <p class="vsub">演示层背后的脚本全景：数据流功能地图、脚本全目录、版本谱系与公开代码样本（业务脚本实现未公开，回放为真实执行的采集快照）。</p>
+    <p class="vsub">演示层背后的脚本全景：数据流功能地图、脚本全目录、版本谱系与公开代码样本（业务脚本实现未公开，回放为真实执行的采集快照）。返回演示按右上角「返回 PPT 演示」。</p>
     <div class="stats" id="stats"></div>
+
+    <div class="panel" style="margin-bottom:6px">
+      <h3>效能与口径</h3>
+      <div class="kpi-bars" id="kpiBars"></div>
+      <div class="kpi-note" id="kpiNote"></div>
+    </div>
 
     <div class="sect-t"><span>数据流功能地图</span><span class="line"></span></div>
     <p class="vsub" id="mapSub"></p>
@@ -367,7 +370,7 @@ td .flow{color:var(--dim);font-family:var(--mono);font-size:11px;max-width:330px
     </div>
     <div class="map-wrap"><svg id="mapSvg"></svg></div>
 
-    <div class="sect-t"><span>脚本全目录</span><span class="line"></span><span style="color:var(--dim);font-weight:400;font-size:12px" id="catCount"></span></div>
+    <div class="sect-t"><span>脚本全目录</span><span class="line"></span><span style="color:var(--dim);font-weight:400;font-size:12.5px" id="catCount"></span></div>
     <div class="catalog">
       <table>
         <thead><tr><th style="width:200px">脚本</th><th>用途</th><th style="width:64px">阶段</th><th style="width:86px">状态</th><th style="width:52px">核心</th><th>数据流</th><th style="width:74px">回放</th></tr></thead>
@@ -375,7 +378,7 @@ td .flow{color:var(--dim);font-family:var(--mono);font-size:11px;max-width:330px
       </table>
     </div>
 
-    <div class="sect-t"><span>版本谱系</span><span class="line"></span><span style="color:var(--dim);font-weight:400;font-size:12px" id="linCount"></span></div>
+    <div class="sect-t"><span>版本谱系</span><span class="line"></span><span style="color:var(--dim);font-weight:400;font-size:12.5px" id="linCount"></span></div>
     <div class="lineage-list" id="lineageList"></div>
 
     <div class="sect-t"><span>公开代码样本</span><span class="line"></span></div>
@@ -396,6 +399,21 @@ td .flow{color:var(--dim);font-family:var(--mono);font-size:11px;max-width:330px
   </div>
   <div class="dr-body" id="drBody"></div>
 </aside>
+
+<div class="modal" id="logModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <b>真实执行日志</b>
+      <span class="meta" id="logMeta"></span>
+      <button class="modal-close" id="logClose">✕</button>
+    </div>
+    <div class="logbox" id="modalLogbox"></div>
+    <div class="log-actions">
+      <button class="btn" id="modalReplayBtn">回放动画</button>
+      <button class="btn" id="modalLogCopy">复制日志</button>
+    </div>
+  </div>
+</div>
 
 <script>
 window.__CONSOLE_DATA__ = /*__DATA__*/ null;
@@ -426,10 +444,10 @@ function fmtBytes(n) {
   return (n / 1024 / 1024).toFixed(2) + " MB";
 }
 function el(html) { var t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; }
-function stageOf(id) { return STAGE_MAP[id] || { name: id, color: "#64748b", icon: "?" }; }
+function stageOf(id) { return STAGE_MAP[id] || { name: id, color: "#94a3b8", icon: "?" }; }
 function statusBadge(st) {
-  var s = STATUSES[st] || { label: st, color: "#64748b" };
-  return '<span class="badge ' + esc(st) + '">' + esc(s.label) + "</span>";
+  var s = STATUSES[st] || { label: st, color: "#94a3b8" };
+  return '<span class="badge">' + esc(s.label) + "</span>";
 }
 function scriptById(id) { for (var i = 0; i < SCRIPTS.length; i++) if (SCRIPTS[i].id === id) return SCRIPTS[i]; return null; }
 function replayOf(script) {
@@ -437,214 +455,91 @@ function replayOf(script) {
   return slug && REPLAYS[slug] ? REPLAYS[slug] : null;
 }
 function fidelityBadge(rp) {
-  if (!rp) return '<span class="badge doc">功能档案</span>';
-  return rp.fidelity === "real"
-    ? '<span class="badge real">实测回放</span>'
-    : '<span class="badge sim">示意回放</span>';
-}
-
-function renderTop() {
-  var real = 0, sim = 0;
-  Object.keys(REPLAYS).forEach(function (k) { REPLAYS[k].fidelity === "real" ? real++ : sim++; });
-  document.getElementById("topMeta").innerHTML =
-    '<span><span class="dot ok"></span>演示数据（生成假数据）</span>' +
-    '<span>脚本 <b>' + SCRIPTS.length + '</b></span>' +
-    '<span>核心脚本 <b>' + SCRIPTS.filter(function (s) { return s.tracked; }).length + '</b></span>' +
-    '<span>实测回放 <b>' + real + '</b> · 示意 <b>' + sim + '</b></span>';
-  document.getElementById("stats").innerHTML = [
-    { n: SCRIPTS.length, l: "脚本总数（含历史版本）", c: "" },
-    { n: SCRIPTS.filter(function (s) { return s.tracked; }).length, l: "核心脚本（未公开）", c: "g" },
-    { n: (D.lineages || []).length, l: "版本谱系（家族）", c: "p" },
-    { n: real, l: "本轮真实执行回放", c: "w" }
-  ].map(function (x) {
-    return '<div class="stat ' + x.c + '"><div class="n">' + x.n + '<small>项</small></div><div class="l">' + x.l + "</div></div>";
-  }).join("");
+  if (!rp) return '<span class="badge">功能档案</span>';
+  return rp.fidelity === "real" ? '<span class="badge">实测回放</span>' : '<span class="badge">示意回放</span>';
 }
 
 /* ============================================================
- * 核心场景演示（首屏）：4 张业务场景卡 + 双栏「处理前 → 规则 → 处理后」
+ * 三条链路数据（复用 D.replays，前端常量）
  * ============================================================ */
-var SCENES = [
+var LINKS = [
   {
-    no: "01", step: "发票核验分类", title: "发票批量核验与分类归档",
-    short: "发票文件池与全量台账自动匹配核验，输出分类汇总表与异常清单",
-    desc: "发票文件与全量台账逐张匹配核验，自动按类别汇总，未匹配、重复与无关文件单独列入异常清单。",
+    no: "链路 1 / 3",
+    title: "链路一：飞书审批 + 发票池 → 畅捷通入账前置",
+    flow: "飞书审批 + 发票池  ──▶  畅捷通核算前置",
+    tabs: [
+      { slug: "namelist_pack", label: "资料包归集" },
+      { slug: "invoice_enhanced", label: "发票核验" },
+      { slug: "invoice_category", label: "分类汇总" },
+      { slug: "approval_rename", label: "标准命名" },
+      { slug: "clipboard_summary", label: "审批摘要（示意）" }
+    ],
     pain: [
-      "发票按批次散落在文件夹里，人工逐张打开核对，耗时且容易漏看",
-      "对不上台账的发票、重复文件与无关文件夹杂其中，事后追责困难",
-      "分类汇总与金额统计靠手工抄录，口径难以统一"
+      "审批单、发票、回单分散在不同系统，入账前靠人工翻找、抄录、核对",
+      "发票与台账对不上只能事后发现，错配、重复难以定位",
+      "月底单据归集靠手工整理，交接即断档"
     ],
     rules: [
-      "唯一文件防错配：发票文件与全量台账逐张对应，未匹配文件单独归入「提取失败」",
-      "异常降级不中断：单张异常只记入未处理清单，其余照常提取",
-      "按台账口径自动分类：类别与金额维度自动汇总并合计"
-    ],
-    replays: ["invoice_enhanced", "invoice_category"],
-    labels: { invoice_enhanced: "核验与提取", invoice_category: "分类汇总" }
+      "统一主键衔接：单据号 / 申请编号 / 成本编号贯穿审批、发票与凭证",
+      "标准命名 + 关键词归集：审批单自动改名，附件与关联申请单整包合并、缺件逐条定位",
+      "唯一匹配防错配：发票逐张对台账，未匹配自动隔离进异常清单，处理不中断"
+    ]
   },
   {
-    no: "02", step: "审批单资料包归集", title: "审批单与附件自动归集成包",
-    short: "审批单标准化命名，附件与关联申请单整包归集，自动生成对应表",
-    desc: "审批单下载后文件名杂乱、附件分散：按规则标准命名，按关键词归集报销单、附件与关联申请单，并输出对应表与报错定位。",
+    no: "链路 2 / 3",
+    title: "链路二：银行流水 + 畅捷通底账 → 资金核对与防篡改内控",
+    flow: "银行/支付宝流水 × 畅捷通日记账/凭证  ──▶  内控校验闭环",
+    tabs: [
+      { slug: "bank_split", label: "流水强校验拆分" },
+      { slug: "voucher_compare", label: "防篡改比对" },
+      { slug: "voucher_list_compare", label: "整组比对" }
+    ],
     pain: [
-      "审批单下载后文件名杂乱无章，找单、改名全靠手工",
-      "报销单、申请单、发票与行程单分散存放，漏归、错配时有发生",
-      "缺件与错配只能逐个打开检查，交接时无从定位"
+      "银行 / 支付宝流水与账面记录两张皮，逐笔勾对费时费力",
+      "凭证被修改后靠人眼比对，真修改与换号难区分",
+      "文件错配导致的张冠李戴，事后极难发现"
     ],
     rules: [
-      "标准命名：单据类型-申请编号-单据编号-申请人-审批状态-序号，一单一名",
-      "关键词归集：按名单关键词匹配报销单、附件与关联申请单，整包复制合并",
-      "报错定位：缺件与合并失败逐条记录，失败目录明确标记、可追溯"
-    ],
-    replays: ["approval_rename", "namelist_pack"],
-    labels: { approval_rename: "标准化重命名", namelist_pack: "资料包归集" }
+      "强校验防错配：目录内必须恰好一份流水与一份日记账，行数 / 页数差异过大直接拒绝",
+      "集合签名 + Jaccard 相似度：内容修改 / 换号 / 新增 / 删除四分类，改动无处遁形",
+      "整组比对兜底：凭证号整组一致才算匹配，差异自动标红、可直接交审计"
+    ]
   },
   {
-    no: "03", step: "凭证防篡改查漏", title: "凭证修改前后防篡改查漏",
-    short: "两版凭证清单自动比对，识别内容修改、换号、新增、删除四类差异",
-    desc: "修改前后的两版凭证清单自动比对，按集合签名与 Jaccard 相似度把差异分为四类，报告可直接交审计核对。",
+    no: "链路 3 / 3",
+    title: "链路三：畅捷通底账 → 管理报表合并与审计归档",
+    flow: "畅捷通底账导出  ──▶  管理报表合并 + 审计抽凭",
+    tabs: [
+      { slug: "profit_merge", label: "利润表合并" },
+      { slug: "cashflow_merge", label: "现金流量表" },
+      { slug: "intercompany", label: "往来清理（示意）" },
+      { slug: "voucher_split", label: "凭证拆分" },
+      { slug: "audit_extract", label: "审计提取" }
+    ],
     pain: [
-      "凭证被修改后靠人眼逐行比对，改动容易被漏掉",
-      "同一张凭证换号或整行搬家，人工很难与真修改区分",
-      "差异结论需要整理成表格交审计，手工整理耗时且易错"
+      "只有单一核算口径，多期 / 多主体报表靠手工合并，口径容易打架",
+      "关联方往来长期挂账，清理只能翻账",
+      "审计抽凭要在整本凭证里逐页翻找，耗时且容易漏"
     ],
     rules: [
-      "四分类差异：内容修改 / 换号 / 新增 / 删除，逐条列明",
-      "集合签名 + Jaccard 相似度：内容一致但编号变化识别为「换号」，不误判为两笔差异",
-      "单据数变化自动标记：差异报告直接可交审计核对"
-    ],
-    replays: ["voucher_compare", "voucher_list_compare"],
-    labels: { voucher_compare: "深度比对", voucher_list_compare: "整组比对" }
-  },
-  {
-    no: "04", step: "凭证流水拆分与溯源", title: "整本凭证与流水拆分及溯源",
-    short: "整本凭证与银行流水按凭证号逐份拆分，按审计清单提取并留痕",
-    desc: "整本凭证与银行流水按凭证号拆分为独立文件，审计清单批量提取，全过程产出报告可回溯每一步。",
-    pain: [
-      "整本凭证与银行流水混在一起，逐笔查找只能一页页翻",
-      "审计抽凭时手工复制到独立文件夹，容易错配或漏提",
-      "拆分与提取过程没有记录，事后难以复原每一步"
-    ],
-    rules: [
-      "按年月 + 凭证号逐张拆分为独立文件，页数写入文件名",
-      "按审计清单前缀匹配批量提取，附提取结果报告",
-      "强约束防错配：目录中必须恰好一份流水与一份日记账，行数与页数差异过大直接拒绝"
-    ],
-    replays: ["voucher_split", "audit_extract", "bank_split"],
-    labels: { voucher_split: "凭证拆分", audit_extract: "清单提取", bank_split: "银行流水拆分" }
+      "多期合并：利润表 / 现金流量表按期自动叠加合并输出",
+      "往来清理：关联方余额自动核对，差异逐条列示",
+      "按凭证号拆分 + 清单提取：整本凭证逐张拆分，按审计清单批量提取并输出报告"
+    ]
   }
 ];
 
-var curScene = 0;
-var curSub = 0;
-
-function sceneReplays(sc) {
-  return (sc.replays || []).filter(function (s) { return !!REPLAYS[s]; });
-}
-
-function renderTourSteps() {
-  var steps = document.getElementById("tourSteps");
-  steps.innerHTML = SCENES.map(function (sc, i) {
-    return '<button type="button" class="tour-step' + (i === curScene ? " on" : "") + '" data-scene="' + i + '">' +
-      '<span class="no">' + esc(sc.no) + '</span><span>' + esc(sc.step) + "</span></button>";
-  }).join("");
-  document.getElementById("tourDesc").textContent = "第 " + (curScene + 1) + " / " + SCENES.length + " 步 · " + SCENES[curScene].desc;
-  document.getElementById("tourHint").textContent = "";
-}
-
-function renderSceneCards() {
-  document.getElementById("sceneCards").innerHTML = SCENES.map(function (sc, i) {
-    var n = sceneReplays(sc).length;
-    return '<div class="scene-card' + (i === curScene ? " on" : "") + '" data-scene="' + i + '">' +
-      '<div class="no">场景 ' + esc(sc.no) + "</div>" +
-      '<div class="ttl">' + esc(sc.title) + "</div>" +
-      '<div class="ds">' + esc(sc.short) + "</div>" +
-      '<div class="mt"><span class="badge real">实测回放 ×' + n + "</span></div>" +
-      "</div>";
-  }).join("");
-}
-
-function sceneInputsHtml(sc) {
-  var html = "";
-  sceneReplays(sc).forEach(function (slug) {
-    var rp = REPLAYS[slug];
-    var arr = rp.inputs || [];
-    if (!arr.length) return;
-    html += '<div class="inp-src">' + esc(sc.labels[slug] || rp.title) + '</div><div class="inp-list">' +
-      arr.map(function (x) { return '<span class="inp">' + esc(x) + "</span>"; }).join("") + "</div>";
-  });
-  return html;
-}
-
-function outputCardHtml(o) {
-  return '<div class="out-card"><div class="out-head">▤ <span>' + esc(o.path) + '</span><span class="of">' + esc(o.kind) + " · " + fmtBytes(o.bytes) + '</span></div>' +
-    '<div class="out-prev">' + previewHtml(o) + "</div></div>";
-}
-
-function renderSceneDetail() {
-  var sc = SCENES[curScene];
-  var slugs = sceneReplays(sc);
-  var host = document.getElementById("sceneDetail");
-  if (!slugs.length) { host.innerHTML = ""; return; }
-  if (curSub >= slugs.length) curSub = 0;
-  var rp = REPLAYS[slugs[curSub]];
-  var logText = rp.log || "";
-  var logLines = String(logText).split("\n").length;
-
-  var left =
-    '<div class="panel">' +
-      '<div class="block"><h4>处理前 · 业务痛点</h4><ul class="pain">' + sc.pain.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" +
-      '<div class="block"><h4>原始输入</h4>' + sceneInputsHtml(sc) + "</div>" +
-      '<div class="block"><h4>核心自动化与风控规则</h4><ul class="rules">' + sc.rules.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" +
-    "</div>";
-
-  var subtabs = "";
-  if (slugs.length > 1) {
-    subtabs = '<div class="subtabs">' + slugs.map(function (s, i) {
-      return '<button type="button" class="subtab' + (i === curSub ? " on" : "") + '" data-sub="' + i + '">' + esc(sc.labels[s] || REPLAYS[s].title) + "</button>";
-    }).join("") + "</div>";
-  }
-
-  var outs = (rp.outputs || []).map(outputCardHtml).join("") || '<div class="pv-note">（本回放无产物快照）</div>';
-
-  var right =
-    '<div class="panel">' +
-      '<h4>处理后 · 真实产物直出</h4>' +
-      subtabs +
-      '<div class="rp-meta"><span class="rp-title">' + esc(rp.title) + "</span>" + fidelityBadge(rp) +
-        (rp.duration_s != null ? "<span>耗时 " + rp.duration_s + "s</span>" : "") +
-        (rp.exit_code != null ? "<span>退出码 " + rp.exit_code + "</span>" : "") +
-        (rp.note ? "<span>" + esc(rp.note) + "</span>" : "") +
-      "</div>" +
-      outs +
-      '<details class="log-details"><summary>查看真实执行日志（' + logLines + " 行）</summary>" +
-        '<div class="logbox" id="sceneLogbox">' + logHtml(logText) + "</div>" +
-        '<div class="log-actions"><button class="btn" id="sceneReplayBtn">回放动画</button><button class="btn" id="sceneLogCopy">复制日志</button></div>' +
-      "</details>" +
-    "</div>";
-
-  host.innerHTML =
-    '<div class="sect-t"><span>场景 ' + esc(sc.no) + "｜" + esc(sc.title) + '</span><span class="line"></span><span style="font-size:11.5px;font-weight:400;color:var(--dim)">处理前 → 规则 → 处理后</span></div>' +
-    '<div class="cmp">' + left + right + "</div>";
-
-  host.querySelectorAll("[data-sub]").forEach(function (b) {
-    b.onclick = function () { curSub = parseInt(b.getAttribute("data-sub"), 10); renderSceneDetail(); };
-  });
-  var rb = document.getElementById("sceneReplayBtn");
-  if (rb) rb.onclick = function () { animateLog(document.getElementById("sceneLogbox"), logText); };
-  wireCopy(document.getElementById("sceneLogCopy"), logText);
-}
-
-function selectScene(i) {
-  curScene = Math.max(0, Math.min(SCENES.length - 1, i));
-  curSub = 0;
-  renderTourSteps();
-  renderSceneCards();
-  renderSceneDetail();
+var linkState = LINKS.map(function (L) {
+  return { sub: 0, prod: defaultProd(REPLAYS[L.tabs[0].slug]) };
+});
+function defaultProd(rp) {
+  var outs = (rp && rp.outputs) || [];
+  for (var i = 0; i < outs.length; i++) if (outs[i].kind === "xlsx") return i;
+  return 0;
 }
 
 /* ============================================================
- * 日志工具：默认完整显示；「回放动画」逐行播放；「复制日志」复制原文
+ * 日志工具
  * ============================================================ */
 function logLineHtml(line) {
   var cls = /失败|错误|Error|Traceback|FAILED|!!!/.test(line) ? "err" : /警告|WARN|警告:/.test(line) ? "warn" : /成功|完成|OK|已创建|已保存|已生成/.test(line) ? "ok" : "";
@@ -675,10 +570,264 @@ function wireCopy(btn, text) {
     setTimeout(function () { btn.textContent = "复制日志"; }, 1200);
   };
 }
+function openLogModal(rp) {
+  var lm = document.getElementById("logModal");
+  document.getElementById("logMeta").textContent =
+    (rp.title || "") + " · " + (rp.fidelity === "real" ? "实测回放" : "示意回放");
+  var logText = rp.log || "";
+  document.getElementById("modalLogbox").innerHTML = logHtml(logText);
+  document.getElementById("modalReplayBtn").onclick = function () {
+    animateLog(document.getElementById("modalLogbox"), logText);
+  };
+  wireCopy(document.getElementById("modalLogCopy"), logText);
+  lm.classList.add("on");
+}
+function closeLogModal() { document.getElementById("logModal").classList.remove("on"); }
 
 /* ============================================================
- * 底层架构页：流水线 / 地图 / 目录 / 版本谱系 / 公开代码样本
+ * 翻页
  * ============================================================ */
+var SLIDE_COUNT = 6;
+var curSlide = 0;
+function goSlide(n) {
+  curSlide = Math.max(0, Math.min(SLIDE_COUNT - 1, n));
+  for (var i = 0; i < SLIDE_COUNT; i++) {
+    document.getElementById("slide-" + i).classList.toggle("on", i === curSlide);
+  }
+  renderProgress();
+}
+function renderProgress() {
+  var dots = "";
+  for (var i = 0; i < SLIDE_COUNT; i++) {
+    dots += '<button class="dot' + (i === curSlide ? " on" : "") + '" data-slide="' + i + '" title="第 ' + (i + 1) + ' 页"></button>';
+  }
+  document.getElementById("progress").innerHTML =
+    '<span class="dots">' + dots + '</span><span class="cnt">' + (curSlide + 1) + " / " + SLIDE_COUNT + "</span>";
+}
+
+/* ============================================================
+ * Slide 1 封面
+ * ============================================================ */
+function renderCover() {
+  var want = ["单张凭证处理", "月底单据归集与跨表对账", "审计凭证提取"];
+  var kpis = D.kpis || [];
+  var picked = [];
+  want.forEach(function (w) {
+    var hit = kpis.filter(function (k) { return (k.name || "").indexOf(w) >= 0; })[0];
+    if (hit) picked.push(hit);
+  });
+  if (picked.length < 3) {
+    kpis.forEach(function (k) { if (picked.indexOf(k) < 0 && picked.length < 3) picked.push(k); });
+  }
+  document.getElementById("coverKpis").innerHTML = picked.slice(0, 3).map(function (k) {
+    return '<div class="kpi-card"><div class="kl">' + esc(k.name) + '</div><div class="ki">' + esc(k.improve) +
+      '</div><div class="kv">' + esc(k.before) + " → " + esc(k.after) + "</div></div>";
+  }).join("");
+  document.getElementById("coverNote").textContent = D.kpi_note || "";
+}
+
+/* ============================================================
+ * Slide 2 三列全景
+ * ============================================================ */
+function renderPanorama() {
+  var totalScripts = (D.meta && D.meta.total_scripts) || SCRIPTS.length;
+  var artifacts = Object.keys(ARTIFACTS).length;
+  var host = document.getElementById("slide-1");
+  host.innerHTML =
+    '<div class="slide-head"><div class="hl">' +
+      '<div class="page-tag">全景</div>' +
+      '<h2 class="slide-title">跨系统串联全景：一条数据总线，三类枢纽链路</h2>' +
+      '<div class="flow-strip">统一主键：单据号 · 成本编号 · 凭证号</div>' +
+    "</div></div>" +
+    '<div class="arch3">' +
+      '<div class="pcol"><div class="pcol-h">外部业务与资金源</div>' +
+        '<div class="sys"><div class="t">飞书审批 · 多维表格</div><div class="d">审批单、附件与业务台账的数据源头</div></div>' +
+        '<div class="sys"><div class="t">数电 / OFD 发票池</div><div class="d">电子发票与报销凭证原件</div></div>' +
+        '<div class="sys"><div class="t">银行 / 支付宝回单流水</div><div class="d">资金收付的最终凭证</div></div>' +
+      "</div>" +
+      '<div class="arrows"><span>⟶</span><span>⟶</span><span>⟶</span></div>' +
+      '<div class="pcol"><div class="pcol-h">自动化串联中枢</div>' +
+        '<div class="hub"><div class="t">统一主键协议</div><div class="keys">单据号 · 成本编号 · 凭证号</div></div>' +
+        '<button class="linkcard" data-goto="2"><div class="t">链路 1 · 业票入账前置</div><div class="d">审批与发票自动对账、归集成包，入账前口径已对齐</div></button>' +
+        '<button class="linkcard" data-goto="3"><div class="t">链路 2 · 账实核对与防篡改</div><div class="d">流水强校验拆分 + 凭证修改前后四分类查漏</div></button>' +
+        '<button class="linkcard" data-goto="4"><div class="t">链路 3 · 报表合并与审计归档</div><div class="d">多期多主体报表合并、往来清理、按清单抽凭</div></button>' +
+        '<div class="hub-counts">' + STAGES.length + " 个业务阶段 · " + totalScripts + " 个脚本 · " + artifacts + " 类中间产物 · 脚本间零 import，全部靠产物约定衔接</div>" +
+      "</div>" +
+      '<div class="arrows"><span>⟶</span><span>⟶</span><span>⟶</span></div>' +
+      '<div class="pcol"><div class="pcol-h">财务与管理出口</div>' +
+        '<div class="sys"><div class="t">畅捷通标准化核算</div><div class="d">凭证草稿、科目账簿与月底结账</div></div>' +
+        '<div class="sys"><div class="t">多期 · 多主体管理报表与往来清理</div><div class="d">利润表 / 现金流量表合并、关联方余额核对</div></div>' +
+        '<div class="sys"><div class="t">5 分钟审计证据链</div><div class="d">拆分、提取、归档全程留痕，任意凭证可溯源</div></div>' +
+      "</div>" +
+    "</div>";
+  host.querySelectorAll("[data-goto]").forEach(function (b) {
+    b.onclick = function () { goSlide(parseInt(b.getAttribute("data-goto"), 10)); };
+  });
+}
+
+/* ============================================================
+ * Slide 3-5 链路页
+ * ============================================================ */
+function fileLabel(o) {
+  var parts = String(o.path || "").split("/");
+  return parts[parts.length - 1];
+}
+function previewBig(o) {
+  var pv = o.preview;
+  if (!pv) return '<div class="pv-note">（该产物无预览数据）</div>';
+  if (o.kind === "xlsx" && pv.preview) {
+    var first = Object.keys(pv.preview)[0];
+    var rows = pv.preview[first] || [];
+    return '<div class="pv-note">工作表：' + esc((pv.sheets || []).join(" / ")) + "</div>" +
+      '<table class="pv-table"><tbody>' + rows.map(function (r, i) {
+        return "<tr>" + r.map(function (c) { return (i === 0 ? "<th>" : "<td>") + esc(c) + (i === 0 ? "</th>" : "</td>"); }).join("") + "</tr>";
+      }).join("") + "</tbody></table>";
+  }
+  if (o.kind === "pdf" && pv) {
+    return '<div class="pv-pages">PDF · ' + pv.pages + ' 页</div><div class="pv-text">' + esc(pv.first_page_text || "") + "</div>";
+  }
+  if (o.kind === "text" && typeof pv === "string") {
+    return '<div class="pv-text">' + esc(pv.slice(0, 900)) + "</div>";
+  }
+  return '<div class="pv-note">（该产物无预览数据）</div>';
+}
+function renderLink(i) {
+  var L = LINKS[i], st = linkState[i];
+  var host = document.getElementById("slide-" + (i + 2));
+  var slug = L.tabs[st.sub].slug;
+  var rp = REPLAYS[slug] || {};
+  var outs = rp.outputs || [];
+  var isSim = rp.fidelity !== "real";
+  var logText = rp.log || "";
+
+  var tabsHtml = '<div class="subtabs">' + L.tabs.map(function (t, ti) {
+    return '<button type="button" class="subtab' + (ti === st.sub ? " on" : "") + '" data-sub="' + ti + '">' + esc(t.label) + "</button>";
+  }).join("") + "</div>";
+
+  var prodHead = "", prodBody = "";
+  if (!outs.length) {
+    prodBody = '<div class="sim-box">示意回放：该环节依赖剪贴板 / 外部环境，无法无头执行；页面展示按代码逻辑生成的执行日志，未采集产物快照。</div>';
+  } else {
+    var o = outs[st.prod] || outs[0];
+    if (outs.length > 1) {
+      if (outs.length <= 4) {
+        prodHead = '<div class="ftabs">' + outs.map(function (x, xi) {
+          return '<button type="button" class="subtab' + (xi === st.prod ? " on" : "") + '" data-prod="' + xi + '">' + esc(fileLabel(x)) + "</button>";
+        }).join("") + "</div>";
+      } else {
+        prodHead = '<select class="fsel" id="fsel-' + i + '">' + outs.map(function (x, xi) {
+          return '<option value="' + xi + '"' + (xi === st.prod ? " selected" : "") + ">" + esc(fileLabel(x)) + "（" + esc(x.kind) + "）</option>";
+        }).join("") + "</select>";
+      }
+    }
+    prodBody = '<div class="prod-caption">▤ ' + esc(o.path) + " · " + esc(o.kind) + " · " + fmtBytes(o.bytes) + "</div>" +
+      '<div class="prod-view">' + previewBig(o) + "</div>";
+  }
+
+  host.innerHTML =
+    '<div class="slide-head">' +
+      '<div class="hl">' +
+        '<div class="page-tag">' + esc(L.no) + "</div>" +
+        '<h2 class="slide-title">' + esc(L.title) + "</h2>" +
+        '<div class="flow-strip">' + esc(L.flow) + "</div>" +
+      "</div>" +
+      tabsHtml +
+    "</div>" +
+    '<div class="link-body">' +
+      '<div class="left-col">' +
+        '<div class="block"><h4>业务断层 · 为什么必须做</h4><ul>' +
+          L.pain.map(function (x) { return '<li class="pain">' + esc(x) + "</li>"; }).join("") +
+        "</ul></div>" +
+        '<div class="block"><h4>自动化与风控 · 怎么打通</h4><ul>' +
+          L.rules.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") +
+        "</ul></div>" +
+      "</div>" +
+      '<div class="right-col">' +
+        '<div class="prod-head">' + prodHead +
+          '<span class="badge" style="margin-left:auto">' + (isSim ? "示意回放" : "实测回放") + "</span>" +
+        "</div>" +
+        prodBody +
+        '<div class="prod-foot"><button class="linklike" id="logLink-' + i + '">查看执行日志</button></div>' +
+      "</div>" +
+    "</div>";
+
+  host.querySelectorAll("[data-sub]").forEach(function (b) {
+    b.onclick = function () {
+      st.sub = parseInt(b.getAttribute("data-sub"), 10);
+      st.prod = defaultProd(REPLAYS[L.tabs[st.sub].slug]);
+      renderLink(i);
+    };
+  });
+  host.querySelectorAll("[data-prod]").forEach(function (b) {
+    b.onclick = function () {
+      st.prod = parseInt(b.getAttribute("data-prod"), 10);
+      renderLink(i);
+    };
+  });
+  var fsel = document.getElementById("fsel-" + i);
+  if (fsel) fsel.onchange = function () { st.prod = parseInt(fsel.value, 10); renderLink(i); };
+  var logBtn = document.getElementById("logLink-" + i);
+  if (logBtn) logBtn.onclick = function () { openLogModal(rp); };
+}
+
+/* ============================================================
+ * Slide 6 审计收尾
+ * ============================================================ */
+function kv(k, v) {
+  return '<div class="kv-item"><div class="kk">' + esc(k) + '</div><div class="vv">' + esc(v) + "</div></div>";
+}
+var currentVoucher = null;
+function renderAudit() {
+  var A = D.audit || { vouchers: [], steps: [] };
+  var sel = document.getElementById("vsel");
+  sel.innerHTML = "";
+  (A.vouchers || []).forEach(function (v, i) {
+    var b = el('<button><div class="v">' + esc(v.id) + '</div><div class="s">' + v.pages + " 页 · " + esc(v.extract_status) + "</div></button>");
+    b.onclick = function () { currentVoucher = v; renderAudit(); };
+    if ((currentVoucher && currentVoucher.id === v.id) || (!currentVoucher && i === 0)) b.classList.add("on");
+    sel.appendChild(b);
+  });
+  if (!currentVoucher && A.vouchers && A.vouchers.length) currentVoucher = A.vouchers[0];
+  var v = currentVoucher;
+  if (!v) return;
+  document.getElementById("vsummary").innerHTML =
+    '<div class="kv-list">' +
+    kv("凭证编号", v.id) + kv("拆分产物", v.split_file) + kv("页数", v.pages + " 页") + kv("清单匹配", v.extract_status) + kv("提取报告", v.extract_report || "提取结果报告.xlsx") +
+    "</div>";
+  var chain = document.getElementById("chain");
+  chain.innerHTML = "";
+  (A.steps || []).forEach(function (step) {
+    var s = el('<div class="step"></div>');
+    s.innerHTML = '<div class="st">' + esc(step.title) + '</div><div class="sd">' + esc(step.detail) + "</div>";
+    var files = (step.files || []).filter(function (f) { return !f.voucher || f.voucher === v.id; });
+    if (files.length) {
+      var box = el('<div class="files"></div>');
+      files.forEach(function (f) {
+        box.appendChild(el('<div class="file-line"><span class="fi">▤</span><span>' + esc(f.name) + '</span><span class="fs">' + esc(f.meta || "") + "</span></div>"));
+      });
+      s.appendChild(box);
+    }
+    chain.appendChild(s);
+  });
+  document.getElementById("auditNote").textContent = A.note || "";
+}
+
+/* ============================================================
+ * 底层架构视图（地图 / 目录 / 谱系 / 代码样本 / KPI）
+ * ============================================================ */
+function renderTop() {
+  var real = 0, sim = 0;
+  Object.keys(REPLAYS).forEach(function (k) { REPLAYS[k].fidelity === "real" ? real++ : sim++; });
+  document.getElementById("stats").innerHTML = [
+    { n: SCRIPTS.length, l: "脚本总数（含历史版本）", c: "" },
+    { n: SCRIPTS.filter(function (s) { return s.tracked; }).length, l: "核心脚本（未公开）", c: "" },
+    { n: (D.lineages || []).length, l: "版本谱系（家族）", c: "" },
+    { n: real, l: "本轮真实执行回放", c: "" }
+  ].map(function (x) {
+    return '<div class="stat"><div class="n">' + x.n + '<small>项</small></div><div class="l">' + x.l + "</div></div>";
+  }).join("");
+}
+
 var ORDER = { core: 0, active: 1, wip: 2, experiment: 3, broken: 4, legacy: 5, dead: 6 };
 function renderPipeline() {
   var seen = {};
@@ -692,21 +841,21 @@ function renderPipeline() {
     col.appendChild(el('<div class="pipe-head"><div class="t"><span class="ic">' + st.icon + "</span>" + esc(st.name) + '</div><div class="d">' + esc(st.desc) + "</div></div>"));
     items.concat(coreItems).forEach(function (s) {
       var rp = replayOf(s);
-      var card = el('<div class="card" style="border-left-color:' + st.color + '"></div>');
+      var card = el('<div class="card"></div>');
       card.innerHTML =
         '<div class="nm">' + esc(s.name) + "</div>" +
         '<div class="pp">' + esc(s.purpose) + "</div>" +
         '<div class="meta">' + statusBadge(s.status) + fidelityBadge(rp) +
-        (s.tracked ? '<span class="badge core">核心</span>' : "") + "</div>";
+        (s.tracked ? '<span class="badge">核心</span>' : "") + "</div>";
       card.onclick = function () { openScript(s.id, !!rp); };
       col.appendChild(card);
       seen[s.id] = 1;
     });
     var rest = SCRIPTS.filter(function (s) { return s.stage === st.id && !seen[s.id]; }).length;
     if (rest) {
-      var more = el('<div class="card" style="border-left-color:#aebacd;opacity:.9"></div>');
-      more.innerHTML = '<div class="nm" style="color:var(--muted);font-family:var(--sans)">其余 ' + rest + ' 个脚本（历史版本 / 内部工具）</div><div class="pp">在「脚本全目录」中查看完整清单</div>';
-      more.onclick = function () { renderCatalog(); };
+      var more = el('<div class="card" style="opacity:.85"></div>');
+      more.innerHTML = '<div class="nm" style="color:var(--sub);font-family:var(--sans)">其余 ' + rest + ' 个脚本（历史版本 / 内部工具）</div><div class="pp">在「脚本全目录」中查看完整清单</div>';
+      more.onclick = function () { document.getElementById("catBody").scrollIntoView({ behavior: "smooth" }); };
       col.appendChild(more);
     }
     wrap.appendChild(col);
@@ -824,9 +973,9 @@ function renderMap() {
 
   STAGES.forEach(function (st, i) {
     var x = PAD + i * COLW - 12;
-    svg.appendChild(svgEl("rect", { x: x, y: 16, width: COLW - 18, height: H - 30, rx: 12, fill: "#f7f9fd", stroke: "#dfe6f0" }));
-    svg.appendChild(svgEl("text", { x: x + 18, y: 44, fill: st.color, "font-size": 13.5, "font-weight": 600 }, st.icon + " " + st.name));
-    svg.appendChild(svgEl("text", { x: x + 18, y: 62, fill: "#8a99b0", "font-size": 10.5 }, byStage[st.id].length + " 个脚本"));
+    svg.appendChild(svgEl("rect", { x: x, y: 16, width: COLW - 18, height: H - 30, rx: 12, fill: "#f8fafc", stroke: "#e2e8f0" }));
+    svg.appendChild(svgEl("text", { x: x + 18, y: 44, fill: "#0f172a", "font-size": 13.5, "font-weight": 600 }, st.icon + " " + st.name));
+    svg.appendChild(svgEl("text", { x: x + 18, y: 62, fill: "#94a3b8", "font-size": 10.5 }, byStage[st.id].length + " 个脚本"));
   });
 
   var edgeLayer = svgEl("g");
@@ -845,7 +994,7 @@ function renderMap() {
         var d = same
           ? "M" + x1 + " " + y1 + " C" + (x1 + dx) + " " + y1 + " " + (x2 + dx) + " " + y2 + " " + x2 + " " + y2
           : "M" + x1 + " " + y1 + " C" + (x1 + dx) + " " + y1 + " " + (x2 - dx) + " " + y2 + " " + x2 + " " + y2;
-        var path = svgEl("path", { d: d, fill: "none", stroke: "rgba(2,132,199,.45)", "stroke-width": 1.4 });
+        var path = svgEl("path", { d: d, fill: "none", stroke: "rgba(29,78,216,.4)", "stroke-width": 1.4 });
         path.appendChild(svgEl("title", {}, p.name + " → " + shortArtifact(a, 40) + " → " + c.name));
         path.dataset.p = p.id; path.dataset.c = c.id;
         edgeLayer.appendChild(path);
@@ -857,18 +1006,18 @@ function renderMap() {
     var n = nodes[k], s = n.s, st = stageOf(s.stage);
     var g = svgEl("g", { style: "cursor:pointer" });
     var core = !!s.core_chain;
-    g.appendChild(svgEl("rect", { x: n.x, y: n.y, width: n.w, height: n.h, rx: 8, fill: core ? "#eaf5fe" : "#ffffff", stroke: core ? "#0284c7" : "#c9d4e6", "stroke-width": core ? 1.6 : 1 }));
-    g.appendChild(svgEl("rect", { x: n.x, y: n.y, width: 3, height: n.h, rx: 1.5, fill: st.color }));
+    g.appendChild(svgEl("rect", { x: n.x, y: n.y, width: n.w, height: n.h, rx: 8, fill: core ? "#eff6ff" : "#ffffff", stroke: core ? "#1d4ed8" : "#e2e8f0", "stroke-width": core ? 1.6 : 1 }));
+    g.appendChild(svgEl("rect", { x: n.x, y: n.y, width: 3, height: n.h, rx: 1.5, fill: "#1d4ed8", opacity: core ? 1 : 0.35 }));
     if (n.h > 46) {
-      g.appendChild(svgEl("line", { x1: n.x + 10, y1: n.y + 46, x2: n.x + n.w - 10, y2: n.y + 46, stroke: "#e8eef7", "stroke-width": 1 }));
+      g.appendChild(svgEl("line", { x1: n.x + 10, y1: n.y + 46, x2: n.x + n.w - 10, y2: n.y + 46, stroke: "#e2e8f0", "stroke-width": 1 }));
     }
-    g.appendChild(svgEl("text", { x: n.x + 12, y: n.y + 19, fill: "#1e2a3d", "font-size": 12, "font-weight": 600, "font-family": "Cascadia Code, Consolas, monospace" }, fitText(s.name, 226, 12)));
+    g.appendChild(svgEl("text", { x: n.x + 12, y: n.y + 19, fill: "#0f172a", "font-size": 12, "font-weight": 600, "font-family": "Cascadia Code, Consolas, monospace" }, fitText(s.name, 226, 12)));
     g.appendChild(svgEl("text", { x: n.x + 12, y: n.y + 36, fill: "#64748b", "font-size": 10.5 }, fitText(s.purpose || "", 226, 10.5)));
 
     var chipY = n.y + 50, shown = 0;
     n.produces.forEach(function (p) {
       if (shown >= 4) return;
-      g.appendChild(svgEl("text", { x: n.x + 12, y: chipY, fill: "#0369a1", "font-size": 10.5, "font-family": "Cascadia Code, Consolas, monospace" }, fitText("→ " + shortArtifact(p.id, 60), 226, 10.5)));
+      g.appendChild(svgEl("text", { x: n.x + 12, y: chipY, fill: "#1d4ed8", "font-size": 10.5, "font-family": "Cascadia Code, Consolas, monospace" }, fitText("→ " + shortArtifact(p.id, 60), 226, 10.5)));
       chipY += CHIP; shown++;
     });
     n.externals.forEach(function (a) {
@@ -878,7 +1027,7 @@ function renderMap() {
     });
     var total = n.produces.length + n.externals.length;
     if (total > shown) {
-      g.appendChild(svgEl("text", { x: n.x + 12, y: chipY, fill: "#8a99b0", "font-size": 10 }, "…… 其余 " + (total - shown) + " 项"));
+      g.appendChild(svgEl("text", { x: n.x + 12, y: chipY, fill: "#94a3b8", "font-size": 10 }, "…… 其余 " + (total - shown) + " 项"));
     }
 
     g.addEventListener("click", function () { openScript(s.id, true); });
@@ -894,7 +1043,7 @@ function renderMap() {
     g.style.opacity = 1;
     edgeList.forEach(function (p) {
       var hot = p.dataset.p === id || p.dataset.c === id;
-      p.setAttribute("stroke", hot ? "rgba(2,132,199,.95)" : "rgba(2,132,199,.06)");
+      p.setAttribute("stroke", hot ? "rgba(29,78,216,.95)" : "rgba(29,78,216,.07)");
       p.setAttribute("stroke-width", hot ? 2 : 1.2);
       if (hot) {
         [p.dataset.p, p.dataset.c].forEach(function (x) { if (nodes[x]) nodes[x].g.style.opacity = 1; });
@@ -903,7 +1052,7 @@ function renderMap() {
   }
   function clearHighlight() {
     Object.keys(nodes).forEach(function (k) { nodes[k].g.style.opacity = 1; });
-    edgeList.forEach(function (p) { p.setAttribute("stroke", "rgba(2,132,199,.45)"); p.setAttribute("stroke-width", 1.4); });
+    edgeList.forEach(function (p) { p.setAttribute("stroke", "rgba(29,78,216,.4)"); p.setAttribute("stroke-width", 1.4); });
   }
 
   var sub = document.getElementById("mapSub");
@@ -929,13 +1078,13 @@ function renderCatalog() {
     var st = stageOf(s.stage), rp = replayOf(s);
     var flow = (s.inputs && s.inputs.length ? "← " + s.inputs.join(" / ") : "") + (s.outputs && s.outputs.length ? "<br/>→ " + s.outputs.join(" / ") : "");
     return "<tr data-id=\"" + esc(s.id) + "\">" +
-      '<td><div class="snm">' + esc(s.name) + (s.code_public ? ' <span class="badge core">代码</span>' : "") + '</div><div style="color:var(--dim);font-size:10px;font-family:var(--mono)">' + esc(s.id) + "</div></td>" +
+      '<td><div class="snm">' + esc(s.name) + (s.code_public ? ' <span class="badge">代码</span>' : "") + '</div><div style="color:var(--dim);font-size:11px;font-family:var(--mono)">' + esc(s.id) + "</div></td>" +
       '<td><div class="sp">' + esc(s.purpose) + "</div></td>" +
-      '<td><span style="color:' + st.color + '">' + esc(st.name) + "</span></td>" +
+      '<td><span style="color:var(--sub)">' + esc(st.name) + "</span></td>" +
       "<td>" + statusBadge(s.status) + "</td>" +
-      '<td style="text-align:center">' + (s.tracked ? '<span style="color:var(--ok)">✓</span>' : '<span style="color:var(--dim)">—</span>') + "</td>" +
+      '<td style="text-align:center">' + (s.tracked ? '<span style="color:var(--accent)">✓</span>' : '<span style="color:var(--dim)">—</span>') + "</td>" +
       '<td><div class="flow">' + flow + "</div></td>" +
-      "<td>" + (rp ? (rp.fidelity === "real" ? '<span style="color:var(--ok)">实测</span>' : '<span style="color:var(--warn)">示意</span>') : '<span style="color:var(--dim)">—</span>') + "</td>" +
+      "<td>" + (rp ? (rp.fidelity === "real" ? '<span style="color:var(--accent)">实测</span>' : '<span style="color:var(--dim)">示意</span>') : '<span style="color:var(--dim)">—</span>') + "</td>" +
       "</tr>";
   }).join("");
   body.querySelectorAll("tr").forEach(function (tr) {
@@ -968,47 +1117,6 @@ function renderCodeSamples() {
   }).join("");
 }
 
-var currentVoucher = null;
-function renderAudit() {
-  var A = D.audit || { vouchers: [], steps: [] };
-  var sel = document.getElementById("vsel");
-  sel.innerHTML = "";
-  (A.vouchers || []).forEach(function (v, i) {
-    var b = el('<button><div class="v">' + esc(v.id) + '</div><div class="s">' + v.pages + " 页 · " + esc(v.extract_status) + "</div></button>");
-    b.onclick = function () { currentVoucher = v; renderAudit(); };
-    if ((currentVoucher && currentVoucher.id === v.id) || (!currentVoucher && i === 0)) b.classList.add("on");
-    sel.appendChild(b);
-  });
-  if (!currentVoucher && A.vouchers && A.vouchers.length) currentVoucher = A.vouchers[0];
-  var v = currentVoucher;
-  if (!v) return;
-
-  document.getElementById("vsummary").innerHTML =
-    '<div class="kv-list">' +
-    kv("凭证编号", v.id) + kv("拆分产物", v.split_file) + kv("页数", v.pages + " 页") + kv("清单匹配", v.extract_status) + kv("提取报告", v.extract_report || "提取结果报告.xlsx") +
-    "</div>";
-
-  var chain = document.getElementById("chain");
-  chain.innerHTML = "";
-  (A.steps || []).forEach(function (step, idx) {
-    var s = el('<div class="step"></div>');
-    s.innerHTML = '<div class="st">' + esc(step.title) + '</div><div class="sd">' + esc(step.detail) + "</div>";
-    var files = (step.files || []).filter(function (f) { return !f.voucher || f.voucher === v.id; });
-    if (files.length) {
-      var box = el('<div class="files"></div>');
-      files.forEach(function (f) {
-        box.appendChild(el('<div class="file-line"><span class="fi">▤</span><span>' + esc(f.name) + '</span><span class="fs">' + esc(f.meta || "") + "</span></div>"));
-      });
-      s.appendChild(box);
-    }
-    chain.appendChild(s);
-  });
-  document.getElementById("auditNote").textContent = A.note || "";
-}
-function kv(k, v) {
-  return '<div class="kv-item"><div class="kk">' + esc(k) + '</div><div class="vv">' + esc(v) + "</div></div>";
-}
-
 function renderKpi() {
   var bars = document.getElementById("kpiBars");
   bars.innerHTML = (D.kpis || []).map(function (k) {
@@ -1021,6 +1129,9 @@ function renderKpi() {
   document.getElementById("kpiNote").textContent = D.kpi_note || D.kpiNote || "";
 }
 
+/* ============================================================
+ * 抽屉（脚本功能档案）
+ * ============================================================ */
 function openScript(id, showReplay) {
   var s = scriptById(id); if (!s) return;
   var st = stageOf(s.stage), rp = replayOf(s);
@@ -1029,15 +1140,15 @@ function openScript(id, showReplay) {
   var body = document.getElementById("drBody");
   var html = "";
   html += '<div class="sec"><div class="st">功能定位</div><div class="purpose">' + esc(s.purpose) + "</div>" +
-    '<div class="badges">' + statusBadge(s.status) + '<span class="badge" style="color:' + st.color + ';border-color:' + st.color + '55">' + esc(st.name) + "阶段</span>" +
-    (s.tracked ? '<span class="badge core">核心</span>' : "") + (s.code_public ? '<span class="badge core">代码已公开</span>' : "") + fidelityBadge(rp) +
-    (s.core_chain ? '<span class="badge active">核心链路</span>' : "") + "</div></div>";
+    '<div class="badges">' + statusBadge(s.status) + '<span class="badge">' + esc(st.name) + "阶段</span>" +
+    (s.tracked ? '<span class="badge">核心</span>' : "") + (s.code_public ? '<span class="badge">代码已公开</span>' : "") + fidelityBadge(rp) +
+    (s.core_chain ? '<span class="badge">核心链路</span>' : "") + "</div></div>";
 
   if (rp) {
     html += '<div class="sec"><div class="st">运行回放</div>' +
-      '<div class="fidelity' + (rp.fidelity === "sim" ? " sim" : "") + '">' +
-      '<div class="ft">' + (rp.fidelity === "real" ? '<span style="color:var(--ok)">● 实测</span>' : '<span style="color:var(--warn)">● 示意</span>') +
-      "<span style=\"color:var(--muted);font-weight:400\">" + esc(rp.title) + "</span></div>" +
+      '<div class="fidelity">' +
+      '<div class="ft">' + (rp.fidelity === "real" ? "● 实测" : "● 示意") +
+      "<span style=\"color:var(--sub);font-weight:400\">" + esc(rp.title) + "</span></div>" +
       '<div class="fm">' + esc(rp.note) + (rp.duration_s != null ? " · 耗时 " + rp.duration_s + "s" : "") +
       (rp.exit_code != null ? " · 退出码 " + rp.exit_code : "") + "</div></div>" +
       '<div class="kv-list">' + kv("输入数据", (rp.inputs || []).join("，")) + "</div>" +
@@ -1054,15 +1165,15 @@ function openScript(id, showReplay) {
     html += '<div class="sec"><div class="st">实现要点 / 已知坑</div><ul class="notes">' + s.notes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul></div>";
   }
   if (s.deps && s.deps.length) {
-    html += '<div class="sec"><div class="st">依赖</div><div class="badges">' + s.deps.map(function (d) { return '<span class="badge doc">' + esc(d) + "</span>"; }).join("") + "</div></div>";
+    html += '<div class="sec deps"><div class="st">依赖</div><div class="badges">' + s.deps.map(function (d) { return '<span class="badge">' + esc(d) + "</span>"; }).join("") + "</div></div>";
   }
   if (s.interactive && s.interactive.length) {
-    html += '<div class="sec"><div class="st">交互方式</div><div class="badges">' + s.interactive.map(function (d) { return '<span class="badge sim">' + esc(d) + "</span>"; }).join("") + "</div></div>";
+    html += '<div class="sec"><div class="st">交互方式</div><div class="badges">' + s.interactive.map(function (d) { return '<span class="badge">' + esc(d) + "</span>"; }).join("") + "</div></div>";
   }
   var lin = (D.lineages || []).filter(function (l) { return l.members.indexOf(s.id) >= 0; })[0];
   if (lin || s.supersedes || s.superseded_by) {
     html += '<div class="sec"><div class="st">版本谱系</div>';
-    if (lin) html += '<div class="kv-item"><div class="kk">' + esc(lin.family) + '</div><div style="color:var(--muted);font-size:11.5px;margin-bottom:4px">' + esc(lin.desc) + "</div><ul>" +
+    if (lin) html += '<div class="kv-item"><div class="kk">' + esc(lin.family) + '</div><div style="color:var(--sub);font-size:12.5px;margin-bottom:4px">' + esc(lin.desc) + "</div><ul>" +
       lin.members.map(function (m) { return "<li" + (m === s.id ? ' style="color:var(--accent)"' : "") + ">" + (m === s.id ? "▸ " : "") + esc(m) + "</li>"; }).join("") + "</ul></div>";
     if (s.supersedes) html += '<div class="kv-item" style="margin-top:6px"><div class="kk">替代了</div><div class="vv">' + esc(s.supersedes) + "</div></div>";
     if (s.superseded_by) html += '<div class="kv-item" style="margin-top:6px"><div class="kk">已被替代</div><div class="vv">' + esc(s.superseded_by) + "</div></div>";
@@ -1079,7 +1190,7 @@ function openScript(id, showReplay) {
   }
 
   body.innerHTML = html;
-  openDrawer();
+  document.getElementById("drawer").classList.add("on");
   if (rp) {
     var logText = rp.log || "";
     var lb = document.getElementById("drLogbox");
@@ -1109,68 +1220,60 @@ function previewHtml(o) {
   return '<div class="pv-note">（无预览）</div>';
 }
 
-function openArtifact(id) {
-  var a = ARTIFACTS[id];
-  document.getElementById("drTitle").textContent = a ? a.name : id;
-  document.getElementById("drPath").textContent = "artifact: " + id;
-  var producers = [], consumers = [];
-  SCRIPTS.forEach(function (s) {
-    if ((s.output_refs || []).indexOf(id) >= 0) producers.push(s);
-    if ((s.input_refs || []).indexOf(id) >= 0) consumers.push(s);
-  });
-  var html = '<div class="sec"><div class="st">产物说明</div><div class="purpose">' +
-    esc(a ? (a.kind === "folder" ? "目录集合" : a.kind === "clipboard" ? "剪贴板数据" : a.kind === "external" ? "外部系统数据" : "文件产物") : "") + " · " + esc(id) + "</div></div>";
-  html += '<div class="sec"><div class="st">生产方（' + producers.length + '）</div><div class="kv-list">' +
-    producers.map(linkItem).join("") + "</div></div>";
-  html += '<div class="sec"><div class="st">消费方（' + consumers.length + '）</div><div class="kv-list">' +
-    consumers.map(linkItem).join("") + "</div></div>";
-  document.getElementById("drBody").innerHTML = html;
-  openDrawer();
-}
-function linkItem(s) {
-  return '<div class="kv-item link" data-goto="' + esc(s.id) + '"><div class="vv">' + esc(s.name) + '</div><div class="kk">' + esc(s.purpose) + "</div></div>";
-}
 document.getElementById("drBody").addEventListener("click", function (ev) {
-  var t = ev.target.closest("[data-goto]");
-  if (t) openScript(t.getAttribute("data-goto"), true);
+  var t = ev.target.closest("[data-goto-script]");
+  if (t) openScript(t.getAttribute("data-goto-script"), true);
 });
-
-function openDrawer() { document.getElementById("drawer").classList.add("on"); }
 document.getElementById("drClose").onclick = function () { document.getElementById("drawer").classList.remove("on"); };
-document.addEventListener("keydown", function (e) { if (e.key === "Escape") document.getElementById("drClose").click(); });
 
-var VIEWS = ["scenes", "audit", "kpi", "arch"];
-var VIEW_ALIAS = { overview: "scenes", map: "arch", lineage: "arch" };
-function switchView(name) {
-  document.querySelectorAll("nav.tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.view === name); });
-  document.querySelectorAll("section.view").forEach(function (v) { v.classList.toggle("on", v.id === "view-" + name); });
-  if (location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
-  if (name === "arch") renderMap();
+/* ============================================================
+ * 模式切换与全局事件
+ * ============================================================ */
+var mode = "ppt";
+function setMode(m) {
+  mode = m;
+  document.body.classList.toggle("arch-on", m === "arch");
+  document.getElementById("modeBtn").textContent = m === "ppt" ? "底层架构与脚本目录" : "返回 PPT 演示";
+  if (m === "arch") renderMap();
+  if (location.hash !== "#" + m) history.replaceState(null, "", "#" + m);
 }
-document.getElementById("tabs").addEventListener("click", function (e) {
-  var b = e.target.closest("button");
-  if (b) switchView(b.dataset.view);
+
+document.getElementById("modeBtn").onclick = function () { setMode(mode === "ppt" ? "arch" : "ppt"); };
+document.getElementById("prevBtn").onclick = function () { goSlide(curSlide - 1); };
+document.getElementById("nextBtn").onclick = function () { goSlide(curSlide + 1); };
+document.getElementById("progress").addEventListener("click", function (ev) {
+  var b = ev.target.closest("[data-slide]");
+  if (b) goSlide(parseInt(b.getAttribute("data-slide"), 10));
+});
+document.getElementById("logClose").onclick = closeLogModal;
+document.getElementById("logModal").addEventListener("click", function (ev) {
+  if (ev.target === this) closeLogModal();
 });
 document.getElementById("search").addEventListener("input", renderCatalog);
-
-document.getElementById("tourSteps").addEventListener("click", function (ev) {
-  var b = ev.target.closest("[data-scene]");
-  if (b) selectScene(parseInt(b.getAttribute("data-scene"), 10));
-});
-document.getElementById("sceneCards").addEventListener("click", function (ev) {
-  var b = ev.target.closest("[data-scene]");
-  if (b) selectScene(parseInt(b.getAttribute("data-scene"), 10));
-});
-document.getElementById("tourPrev").onclick = function () { selectScene((curScene + SCENES.length - 1) % SCENES.length); };
-document.getElementById("tourNext").onclick = function () { selectScene((curScene + 1) % SCENES.length); };
 document.getElementById("codeSamples").addEventListener("click", function (ev) {
   var b = ev.target.closest("[data-open]");
   if (b) openScript(b.getAttribute("data-open"), true);
 });
+document.addEventListener("keydown", function (e) {
+  var tag = (e.target.tagName || "").toLowerCase();
+  if (tag === "input" || tag === "select" || tag === "textarea") return;
+  if (e.key === "Escape") { closeLogModal(); document.getElementById("drClose").click(); return; }
+  if (mode !== "ppt") return;
+  if (e.key === "ArrowRight") { goSlide(curSlide + 1); e.preventDefault(); }
+  else if (e.key === "ArrowLeft") { goSlide(curSlide - 1); e.preventDefault(); }
+});
 
+/* ============================================================
+ * 初始化
+ * ============================================================ */
 (function init() {
+  renderProgress();
+  renderCover();
+  renderPanorama();
+  renderLink(0); renderLink(1); renderLink(2);
+  renderAudit();
   renderTop();
-  selectScene(0);
+  renderKpi();
   renderPipeline();
   renderStageChips();
   var avc = document.getElementById("allVerChip");
@@ -1183,13 +1286,13 @@ document.getElementById("codeSamples").addEventListener("click", function (ev) {
   renderCatalog();
   renderLineages();
   renderCodeSamples();
-  renderAudit();
-  renderKpi();
-  var h = (location.hash || "#scenes").slice(1);
-  h = VIEW_ALIAS[h] || h;
-  switchView(VIEWS.indexOf(h) >= 0 ? h : "scenes");
+  var h = (location.hash || "#ppt").slice(1);
+  if (h === "arch") setMode("arch");
   var qs = new URLSearchParams(location.search);
-  if (qs.get("open")) setTimeout(function () { openScript(qs.get("open"), true); }, 60);
+  if (qs.get("open")) {
+    setMode("arch");
+    setTimeout(function () { openScript(qs.get("open"), true); }, 60);
+  }
 })();
 </script>
 </body>
