@@ -71,8 +71,8 @@ p.cover-sub{font-size:16px;color:var(--sub);max-width:1000px;margin-bottom:28px}
 .kpi-card .kl{font-size:13px;color:var(--sub);margin-bottom:8px}
 .kpi-card .ki{font-size:34px;font-weight:800;color:var(--accent);font-family:var(--mono);line-height:1.15}
 .kpi-card .kv{font-size:13px;color:var(--sub);margin-top:8px;font-family:var(--mono)}
-.cover-note{font-size:12px;color:var(--dim);margin-bottom:30px}
-.cover-hint{font-size:13px;color:var(--dim)}
+.cover-note{font-size:12px;color:var(--dim);margin-bottom:6px}
+.cover-hint{font-size:13px;color:var(--dim);margin-top:18px}
 
 /* ---------- Slide 2 三列全景 ---------- */
 .arch3{flex:1;display:grid;grid-template-columns:1fr 56px 1.22fr 56px 1fr;min-height:0;align-items:stretch}
@@ -308,9 +308,10 @@ td .flow{color:var(--dim);font-family:var(--mono);font-size:12px;max-width:330px
         <div class="cover">
           <div class="eyebrow">业财自动化 · 演示台</div>
           <h1 class="cover-title">跨系统轻量化业财数据总线</h1>
-          <p class="cover-sub">在零重型 ERP 投入下，用统一主键协议串联「飞书审批 × 税局发票 × 银行流水 × 畅捷通核算 × 管理报表与审计」。</p>
+          <p class="cover-sub">在零重型 ERP 投入下，用统一主键协议串联「飞书审批 × 税局发票 × 银行流水 × 畅捷通核算 × 管理报表与审计」，并把财务规则前置到审批入口——预算先核对、口径先对齐，再进核算。</p>
           <div class="kpis" id="coverKpis"></div>
           <p class="cover-note" id="coverNote"></p>
+          <p class="cover-note">生产规模口径：单月归档单据文件 800+ 份（以 2026-02 真实归档实测 891 个文件、785 份 PDF 为锚；演示样例仅为脱敏抽样）。</p>
           <div class="cover-hint">键盘 ← / → 翻页 · 下一页为跨系统串联全景图</div>
         </div>
       </div>
@@ -483,7 +484,8 @@ var LINKS = [
       "统一主键衔接：单据号 / 申请编号 / 成本编号贯穿审批、发票与凭证",
       "标准命名 + 关键词归集：审批单自动改名，附件与关联申请单整包合并、缺件逐条定位",
       "唯一匹配防错配：发票逐张对台账，未匹配自动隔离进异常清单，处理不中断"
-    ]
+    ],
+    tradeoff: "取舍：脚本间零 import、靠主键产物衔接——放弃「一键全流程」，换任意脚本可独立替换重跑；API 直连已规划，在权限与成本约束下先落文件协议。"
   },
   {
     no: "链路 2 / 3",
@@ -503,7 +505,8 @@ var LINKS = [
       "强校验防错配：目录内必须恰好一份流水与一份日记账，行数 / 页数差异过大直接拒绝",
       "集合签名 + Jaccard 相似度：内容修改 / 换号 / 新增 / 删除四分类，改动无处遁形",
       "整组比对兜底：凭证号整组一致才算匹配，差异自动标红、可直接交审计"
-    ]
+    ],
+    tradeoff: "取舍：宁可拒绝执行让人工确认，也不容错配——流水拆分强校验直接退出；防篡改用内容签名而非文件哈希，为的是认出「换号不改内容」。"
   },
   {
     no: "链路 3 / 3",
@@ -525,7 +528,8 @@ var LINKS = [
       "多期合并：利润表 / 现金流量表按期自动叠加合并输出",
       "往来清理：关联方余额自动核对，差异逐条列示",
       "按凭证号拆分 + 清单提取：整本凭证逐张拆分，按审计清单批量提取并输出报告"
-    ]
+    ],
+    tradeoff: "取舍：多表合并用外连接对齐项目口径并补行次、先解合并单元格再取数——用脚本复杂度换财务系统零改动。"
   }
 ];
 
@@ -652,6 +656,7 @@ function renderPanorama() {
         '<button class="linkcard" data-goto="3"><div class="t">链路 2 · 账实核对与防篡改</div><div class="d">流水强校验拆分 + 凭证修改前后四分类查漏</div></button>' +
         '<button class="linkcard" data-goto="4"><div class="t">链路 3 · 报表合并与审计归档</div><div class="d">多期多主体报表合并、往来清理、按清单抽凭</div></button>' +
         '<div class="hub-counts">' + STAGES.length + " 个业务阶段 · " + totalScripts + " 个脚本 · " + artifacts + " 类中间产物 · 脚本间零 import，全部靠产物约定衔接</div>" +
+        '<div class="hub-counts">总线之外的管理抓手：项目预算前置看板 · O2C 回款对账与单项目 ROI 口径（多维表格）</div>' +
       "</div>" +
       '<div class="arrows"><span>⟶</span><span>⟶</span><span>⟶</span></div>' +
       '<div class="pcol"><div class="pcol-h">财务与管理出口</div>' +
@@ -741,6 +746,7 @@ function renderLink(i) {
         '<div class="block"><h4>自动化与风控 · 怎么打通</h4><ul>' +
           L.rules.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") +
         "</ul></div>" +
+        '<div class="block"><h4>难点与取舍</h4><ul><li>' + esc(L.tradeoff) + "</li></ul></div>" +
       "</div>" +
       '<div class="right-col">' +
         '<div class="prod-head">' + prodHead +
