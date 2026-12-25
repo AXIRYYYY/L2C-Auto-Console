@@ -37,14 +37,12 @@ def scan_hard(text):
 
 # ---------------------------------------------------------------- 扫描器规则
 
-# 泄露样例在运行时拼接：本文件自身也在公开清单内，不能包含真实样式的字面量
+# 泄露样例在运行时拼接：本文件自身也在公开清单内，不能包含会被自家规则命中的完整字面量
 def _s(*parts):
     return "".join(parts)
 
 
 LEAK_SAMPLES = [
-    (_s("K", "ZCLBX202603010001"), "真实主体/内部代号黑名单"),
-    (_s("k", "zclbx202603010001"), "真实主体/内部代号黑名单"),
     (_s("路径 M:", "\\", "coding", "\\", "proj", "\\", "a.py"), "本机工作区路径"),
     (_s("C:", "\\", "Users", "\\", "demo", "\\", "secret.txt"), "本机工作区路径"),
     (_s("demo@", "example", ".com"), "邮箱地址"),
@@ -72,6 +70,51 @@ def test_hard_patterns_catch_leaks(sample_text, expect_label):
 )
 def test_safe_tokens_not_flagged_as_hard(safe_text):
     assert scan_hard(safe_text) == []
+
+
+def test_blacklist_rule_catches_synthetic_subjects():
+    """黑名单拦截逻辑改用虚构词注入验证（不再依赖真实词）"""
+    pats = dict(sc.build_hard_patterns(["虚构主体甲", "内部代号乙"]))
+    pat = pats["真实主体/内部代号黑名单"]
+    assert pat.search("单据来自 虚构主体甲 中心")
+    assert pat.search("编号 内部代号乙-001 已通过")
+    assert not pat.search("普通文本没有敏感词")
+
+
+def test_build_hard_patterns_without_blacklist_keeps_generic_rules():
+    """空名单（CI 场景）：黑名单规则不生成，7 条通用规则必须齐全"""
+    pats = dict(sc.build_hard_patterns([]))
+    assert "真实主体/内部代号黑名单" not in pats
+    for label in ("本机工作区路径", "密钥/口令赋值", "内部意图词",
+                  "手机号", "邮箱地址", "身份证号", "内网 IP"):
+        assert label in pats, f"缺少通用规则: {label}"
+
+
+def test_load_blacklist_empty_when_no_sources(monkeypatch, tmp_path):
+    """本地文件与环境变量都不存在 → 空名单不报错（CI 兼容）"""
+    monkeypatch.setattr(sc, "LOCAL_BLACKLIST_FILE", str(tmp_path / "absent.json"))
+    monkeypatch.delenv(sc.ENV_BLACKLIST_VAR, raising=False)
+    assert sc.load_blacklist() == []
+
+
+def test_load_blacklist_malformed_file_exits(monkeypatch, tmp_path):
+    """本地文件存在但格式损坏 → 必须报错退出（防静默失效）"""
+    bad = tmp_path / "bad.json"
+    bad.write_text("{broken json", encoding="utf-8")
+    monkeypatch.setattr(sc, "LOCAL_BLACKLIST_FILE", str(bad))
+    monkeypatch.delenv(sc.ENV_BLACKLIST_VAR, raising=False)
+    with pytest.raises(SystemExit):
+        sc.load_blacklist()
+
+
+def test_local_blacklist_file_not_in_manifest():
+    """守门：本地黑名单文件严禁登记进公开清单"""
+    assert "docs/demo/.sensitive_local.json" not in sc.read_manifest()
+
+
+def test_scanner_must_not_skip_itself():
+    """守门：禁止恢复 SKIP_SELF（2026-12 泄露根因：安检员必须过安检）"""
+    assert not getattr(sc, "SKIP_SELF", set()), "扫描器不得豁免自身"
 
 
 # -------------------------------------------------------- 清单 / 白名单一致性
